@@ -1,0 +1,6 @@
+{
+  "name": "Nix Studio",
+  "description": "A learning workbench for Nix, NixOS and flakes. See what Nix hides.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
