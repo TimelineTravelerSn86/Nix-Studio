@@ -25,6 +25,9 @@ export function SafeMarkdown({ source, className = '' }: { source: string; class
         remarkPlugins={[remarkGfm]}
         skipHtml
         components={{
+          h1: ({ children }) => <h2>{children}</h2>,
+          h2: ({ children }) => <h3>{children}</h3>,
+          h3: ({ children }) => <h4>{children}</h4>,
           a: ({ href, children, ...props }) => {
             const safe = sanitizeHref(href);
             if (!safe) return <span>{children}</span>;

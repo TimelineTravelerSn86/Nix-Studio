@@ -15,16 +15,16 @@ export default function NotFound() {
         The page you asked for could not be found. It may have moved or been removed.
       </p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <Link href="/">
-          <Button variant="primary" size="md">
+        <Button asChild variant="primary" size="md">
+          <Link href="/">
             Go home
-          </Button>
-        </Link>
-        <Link href="/app">
-          <Button variant="secondary" size="md">
+          </Link>
+        </Button>
+        <Button asChild variant="secondary" size="md">
+          <Link href="/app">
             Open the studio
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
     </main>
   );

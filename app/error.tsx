@@ -31,11 +31,11 @@ export default function ErrorPage({
           <RefreshCw className="h-4 w-4" />
           Try again
         </Button>
-        <Link href="/">
-          <Button variant="secondary" size="md">
+        <Button asChild variant="secondary" size="md">
+          <Link href="/">
             Go home
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
     </main>
   );

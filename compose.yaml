@@ -1,0 +1,65 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        BACKEND_URL: http://api:8000
+        SITE_URL: ${SITE_URL:-http://localhost:8080}
+    environment:
+      BACKEND_URL: http://api:8000
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+    restart: unless-stopped
+    expose:
+      - "3000"
+
+  api:
+    image: ${NIXSTUDIO_API_IMAGE:-ghcr.io/timelinetravelersn86/archesolution-nix-studio:latest}
+    environment:
+      ARCHE_AUTH_PUBLIC_URL: ${SITE_URL:-http://localhost:8080}
+      ARCHE_AUTH_FRONTEND_URL: ${SITE_URL:-http://localhost:8080}
+    restart: unless-stopped
+    expose:
+      - "8000"
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - web
+      - api
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+
+configs:
+  caddyfile:
+    content: |
+      :80 {
+        request_body {
+          max_size 35MB
+        }
+
+        handle /health* {
+          respond 404
+        }
+
+        handle /metrics* {
+          respond 404
+        }
+
+        handle /api/* {
+          reverse_proxy api:8000 {
+            flush_interval -1
+            transport http {
+              response_header_timeout 120s
+              read_timeout 120s
+            }
+          }
+        }
+
+        handle {
+          reverse_proxy web:3000
+        }
+      }

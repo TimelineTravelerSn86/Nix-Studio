@@ -63,11 +63,11 @@ export default async function ExampleDetailPage({
         </h1>
         <p className="text-base text-muted">{entry.summary}</p>
         <div className="pt-2">
-          <Link href={`/sign-in?next=${encodeURIComponent(`/app/catalog/${entry.id}`)}`}>
-            <Button variant="primary" size="md">
+          <Button asChild variant="primary" size="md">
+            <Link href={`/sign-in?next=${encodeURIComponent(`/app/catalog/${entry.id}`)}`}>
               Open in your notebooks
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </header>
 

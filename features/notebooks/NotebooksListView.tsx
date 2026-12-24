@@ -249,12 +249,12 @@ export function NotebooksListView() {
               <Button variant="primary" size="md" onClick={handleCreate}>
                 New notebook
               </Button>
-              <Link href="/app/catalog">
-                <Button variant="secondary" size="md">
+              <Button asChild variant="secondary" size="md">
+                <Link href="/app/catalog">
                   <Library className="h-4 w-4" />
                   Browse examples
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </>
           }
         />

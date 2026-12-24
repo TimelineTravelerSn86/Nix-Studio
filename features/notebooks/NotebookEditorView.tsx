@@ -151,7 +151,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
   // Unsaved warning
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (saveState === 'saving' || saveState === 'dirty' || saveState === 'conflict') {
+      if (saveState === 'saving' || saveState === 'dirty' || saveState === 'conflict' || saveState === 'offline') {
         e.preventDefault();
         e.returnValue = '';
       }
@@ -167,8 +167,13 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     return () => clearInterval(t);
   }, [retryCountdown]);
 
+  const conflictRef = useRef(false);
+  const failedWritesRef = useRef(0);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flushRef = useRef<(() => Promise<boolean>) | null>(null);
+
   const enqueueWrite = useCallback(
-    (task: (rev: number) => Promise<number>) => {
+    (task: (rev: number) => Promise<number>, restore?: () => void) => {
       pendingCountRef.current += 1;
       setSaveState('saving');
       const next = queueRef.current.then(async () => {
@@ -177,7 +182,18 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
           revisionRef.current = newRev;
           setNotebook((prev) => (prev ? { ...prev, revision: newRev } : prev));
         } catch (err) {
-          if (isApiError(err) && err.status === 409) {
+          failedWritesRef.current += 1;
+          const status = isApiError(err) ? err.status : 0;
+          // Put the unsaved change back. A 404 means the target no longer exists.
+          if (status !== 404) restore?.();
+          // Retry what can succeed later: network errors, rate limits, server errors.
+          if (restore && (status === 0 || status === 429 || status >= 500)) {
+            if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+            const wait = (isApiError(err) && err.retryAfter) || 5;
+            retryTimerRef.current = setTimeout(() => void flushRef.current?.(), wait * 1000);
+          }
+          if (status === 409) {
+            conflictRef.current = true;
             setSaveState('conflict');
             announce('Save conflict detected. Choose which version to keep.');
             try {
@@ -201,7 +217,10 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
         } finally {
           pendingCountRef.current -= 1;
           if (pendingCountRef.current === 0) {
-            setSaveState((cur) => (cur === 'saving' ? 'saved' : cur));
+            setSaveState((cur) => {
+              if (cur !== 'saving') return cur;
+              return dirtyCellsRef.current.size || dirtyTitleRef.current !== null ? 'dirty' : 'saved';
+            });
           }
         }
       });
@@ -211,7 +230,35 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     [announce, notebookId, toast],
   );
 
-  const flushPendingEdits = useCallback(async () => {
+  const saveCell = useCallback(
+    (cellId: string, payload: Partial<Pick<CellOut, 'source' | 'kind' | 'mode' | 'json_output'>>) =>
+      enqueueWrite(
+        async (rev) =>
+          (await api.patchCell(notebookId, cellId, { ...payload, revision: rev })).revision,
+        () => {
+          dirtyCellsRef.current.set(cellId, { ...payload, ...dirtyCellsRef.current.get(cellId) });
+        },
+      ),
+    [enqueueWrite, notebookId],
+  );
+
+  const saveTitle = useCallback(
+    (title: string) =>
+      enqueueWrite(
+        async (rev) => (await api.patchNotebook(notebookId, { title, revision: rev })).revision,
+        () => {
+          dirtyTitleRef.current ??= title;
+        },
+      ),
+    [enqueueWrite, notebookId],
+  );
+
+  /** Saves everything pending. Resolves to false if anything could not be saved. */
+  const flushPendingEdits = useCallback(async (): Promise<boolean> => {
+    const failedBefore = failedWritesRef.current;
+    // Writes already in flight may fail and hand their change back.
+    await queueRef.current;
+    if (conflictRef.current) return false;
     // Clear title debounce
     if (titleTimerRef.current) {
       clearTimeout(titleTimerRef.current);
@@ -220,10 +267,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     if (dirtyTitleRef.current !== null) {
       const title = dirtyTitleRef.current;
       dirtyTitleRef.current = null;
-      enqueueWrite(async (rev) => {
-        const res = await api.patchNotebook(notebookId, { title, revision: rev });
-        return res.revision;
-      });
+      saveTitle(title);
     }
 
     // Clear all cell debounces
@@ -235,14 +279,23 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     const entries = Array.from(dirtyCellsRef.current.entries());
     dirtyCellsRef.current.clear();
     for (const [cellId, patch] of entries) {
-      enqueueWrite(async (rev) => {
-        const res = await api.patchCell(notebookId, cellId, { ...patch, revision: rev });
-        return res.revision;
-      });
+      saveCell(cellId, patch);
     }
 
     await queueRef.current;
-  }, [enqueueWrite, notebookId]);
+    return !conflictRef.current && failedWritesRef.current === failedBefore;
+  }, [saveCell, saveTitle]);
+
+  useEffect(() => {
+    flushRef.current = flushPendingEdits;
+  }, [flushPendingEdits]);
+
+  useEffect(
+    () => () => {
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    },
+    [],
+  );
 
   const scheduleCellPatch = useCallback(
     (cellId: string, patch: Partial<Pick<CellOut, 'source' | 'kind' | 'mode' | 'json_output'>>, immediate = false) => {
@@ -266,16 +319,13 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
         const payload = dirtyCellsRef.current.get(cellId);
         if (!payload) return;
         dirtyCellsRef.current.delete(cellId);
-        enqueueWrite(async (rev) => {
-          const res = await api.patchCell(notebookId, cellId, { ...payload, revision: rev });
-          return res.revision;
-        });
+        saveCell(cellId, payload);
       };
 
       if (immediate) commit();
       else debounceTimersRef.current.set(cellId, setTimeout(commit, 700));
     },
-    [enqueueWrite, notebookId],
+    [saveCell],
   );
 
   const scheduleTitleChange = (title: string) => {
@@ -288,10 +338,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
       const val = dirtyTitleRef.current;
       if (val === null) return;
       dirtyTitleRef.current = null;
-      enqueueWrite(async (rev) => {
-        const res = await api.patchNotebook(notebookId, { title: val, revision: rev });
-        return res.revision;
-      });
+      saveTitle(val);
     }, 700);
   };
 
@@ -321,6 +368,15 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
       return res.revision;
     });
   };
+
+  // A finished run may only update results, never what the person is editing.
+  const keepLocalEdits = (server: CellOut, local: CellOut): CellOut => ({
+    ...server,
+    source: local.source,
+    kind: local.kind,
+    mode: local.mode,
+    json_output: local.json_output,
+  });
 
   const flushRafOutput = useCallback(() => {
     rafScheduledRef.current = false;
@@ -364,7 +420,10 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
         return;
       }
 
-      await flushPendingEdits();
+      if (!(await flushPendingEdits())) {
+        toast({ tone: 'danger', message: 'Not run: your latest changes are not saved yet.' });
+        return;
+      }
       const ctrl = new AbortController();
       runAbortRef.current = ctrl;
 
@@ -408,7 +467,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                   ? {
                       ...prev,
                       cells: prev.cells.map((c) =>
-                        c.id === evt.data.cell_id ? evt.data.cell : c,
+                        c.id === evt.data.cell_id ? keepLocalEdits(evt.data.cell, c) : c,
                       ),
                     }
                   : prev,
@@ -455,7 +514,10 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
 
   const handleRunAll = async () => {
     if (!notebook) return;
-    await flushPendingEdits();
+    if (!(await flushPendingEdits())) {
+      toast({ tone: 'danger', message: 'Not run: your latest changes are not saved yet.' });
+      return;
+    }
     const ctrl = new AbortController();
     runAbortRef.current = ctrl;
     setRunningAll(true);
@@ -497,7 +559,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                 ? {
                     ...prev,
                     cells: prev.cells.map((c) =>
-                      c.id === evt.data.cell_id ? evt.data.cell : c,
+                      c.id === evt.data.cell_id ? keepLocalEdits(evt.data.cell, c) : c,
                     ),
                   }
                 : prev,
@@ -707,32 +769,54 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     }
   };
 
+  // Writes my whole local copy, using the revision each response returns.
   const handleKeepMine = async () => {
     if (!conflictServer || !notebook) return;
-    const newRev = conflictServer.revision;
-    revisionRef.current = newRev;
+    const mine = notebook;
+    const theirs = conflictServer;
+    debounceTimersRef.current.forEach(clearTimeout);
+    debounceTimersRef.current.clear();
+    if (titleTimerRef.current) clearTimeout(titleTimerRef.current);
     setConflictServer(null);
     setSaveState('saving');
+    await queueRef.current;
+    dirtyCellsRef.current.clear();
+    dirtyTitleRef.current = null;
+    let rev = theirs.revision;
     try {
-      await api.patchNotebook(notebookId, {
-        title: notebook.title,
-        tags: notebook.tags,
-        revision: newRev,
-      });
-      revisionRef.current = newRev + 1;
-      for (const cell of notebook.cells) {
-        const res = await api.patchCell(notebookId, cell.id, {
+      rev = (await api.patchNotebook(notebookId, { title: mine.title, tags: mine.tags, revision: rev })).revision;
+      for (const [index, cell] of mine.cells.entries()) {
+        const body = {
           source: cell.source,
           kind: cell.kind,
           mode: cell.mode,
           json_output: cell.json_output,
-          revision: revisionRef.current,
-        });
-        revisionRef.current = res.revision;
+          revision: rev,
+        };
+        const res = theirs.cells.some((c) => c.id === cell.id)
+          ? await api.patchCell(notebookId, cell.id, body)
+          : await api.addCell(notebookId, { ...body, index }); // deleted elsewhere: restore it
+        rev = res.revision;
       }
-      setSaveState('saved');
+      const fresh = await api.getNotebook(notebookId);
+      revisionRef.current = fresh.revision;
+      conflictRef.current = false;
+      // Keep anything typed while this was saving.
+      setNotebook({
+        ...fresh,
+        cells: fresh.cells.map((c) => ({ ...c, ...dirtyCellsRef.current.get(c.id) })),
+      });
+      setSaveState(dirtyCellsRef.current.size ? 'dirty' : 'saved');
+      void flushRef.current?.();
       toast({ tone: 'success', message: 'Your version was saved.' });
     } catch (err) {
+      for (const cell of mine.cells) {
+        const { source, kind, mode, json_output } = cell;
+        dirtyCellsRef.current.set(cell.id, { source, kind, mode, json_output, ...dirtyCellsRef.current.get(cell.id) });
+      }
+      dirtyTitleRef.current ??= mine.title;
+      revisionRef.current = rev;
+      conflictRef.current = false;
       setSaveState('offline');
       toast({ tone: 'danger', message: err instanceof Error ? err.message : 'Could not save.' });
     }
@@ -744,6 +828,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     revisionRef.current = conflictServer.revision;
     dirtyCellsRef.current.clear();
     dirtyTitleRef.current = null;
+    conflictRef.current = false;
     setConflictServer(null);
     setSaveState('saved');
     toast({ message: 'Loaded server copy.' });
@@ -807,11 +892,11 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
           message={loadError}
           onRetry={loadNotebook}
           action={
-            <Link href="/app/notebooks">
-              <Button variant="secondary" size="sm">
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/app/notebooks">
                 Back to notebooks
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           }
         />
       </div>
@@ -1447,6 +1532,25 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                 <div className="text-muted">Title: {conflictServer?.title}</div>
                 <div className="text-muted tabular-nums">{conflictServer?.cells.length} cells</div>
               </div>
+            </div>
+            <div className="max-h-56 space-y-2 overflow-auto">
+              {notebook.cells.map((c, i) => {
+                const theirs = conflictServer?.cells.find((t) => t.id === c.id);
+                if (theirs && theirs.source === c.source) return null;
+                return (
+                  <div key={c.id} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    {[
+                      [`Cell ${i + 1}, yours`, c.source],
+                      [`Cell ${i + 1}, theirs`, theirs ? theirs.source : '(deleted)'],
+                    ].map(([label, text]) => (
+                      <figure key={label} className="rounded-[8px] border border-border bg-bg p-2">
+                        <figcaption className="font-semibold text-text">{label}</figcaption>
+                        <pre className="whitespace-pre-wrap break-words font-mono text-muted">{text}</pre>
+                      </figure>
+                    ))}
+                  </div>
+                );
+              })}
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={handleUseTheirs}>

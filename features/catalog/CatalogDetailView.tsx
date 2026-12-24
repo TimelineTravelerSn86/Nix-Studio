@@ -71,11 +71,11 @@ export function CatalogDetailView({ entryId }: { entryId: string }) {
         <ErrorState
           message={entryQuery.error instanceof Error ? entryQuery.error.message : 'Example not found.'}
           action={
-            <Link href="/app/catalog">
-              <Button variant="secondary" size="sm">
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/app/catalog">
                 Back to catalog
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           }
         />
       </div>
@@ -143,20 +143,20 @@ export function CatalogDetailView({ entryId }: { entryId: string }) {
           )}
 
           {entry.closure && (
-            <Link href={`/app/closures?sample=${encodeURIComponent(entry.closure.replace('sample:', ''))}`}>
-              <Button variant="secondary">
+            <Button asChild variant="secondary">
+              <Link href={`/app/closures?sample=${encodeURIComponent(entry.closure.replace('sample:', ''))}`}>
                 <Network className="h-4 w-4" />
                 Inspect closure
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           )}
           {entry.diff && entry.diff.length === 2 && (
-            <Link href="/app/diff?example=hello">
-              <Button variant="secondary">
+            <Button asChild variant="secondary">
+              <Link href="/app/diff?example=hello">
                 <GitCompare className="h-4 w-4" />
                 Compare diff
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           )}
         </div>
       </div>

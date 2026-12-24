@@ -69,12 +69,12 @@ export default function StudioHomePage() {
           </p>
         </div>
         {isFirstTime ? (
-          <Link href="/app/catalog">
-            <Button variant="primary" size="md">
+          <Button asChild variant="primary" size="md">
+            <Link href="/app/catalog">
               <Library className="h-4 w-4" />
               Start with an example
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         ) : (
           <Button variant="primary" size="md" onClick={handleNewNotebook}>
             <FilePlus2 className="h-4 w-4" />

@@ -71,16 +71,16 @@ export function PublicHeader() {
 
         <div className="hidden md:flex items-center gap-2.5 shrink-0">
           <ThemeSwitch compact />
-          <Link href="/sign-in">
-            <Button variant="quiet" size="sm">
+          <Button asChild variant="quiet" size="sm">
+            <Link href="/sign-in">
               Sign in
-            </Button>
-          </Link>
-          <Link href="/sign-in?demo=1">
-            <Button variant="primary" size="sm">
+            </Link>
+          </Button>
+          <Button asChild variant="primary" size="sm">
+            <Link href="/sign-in?demo=1">
               Start a demo
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
 
         <div className="flex md:hidden items-center gap-2">
@@ -124,16 +124,16 @@ export function PublicHeader() {
               ),
             )}
             <div className="pt-3 border-t border-border flex flex-col gap-2">
-              <Link href="/sign-in" onClick={() => setMenuOpen(false)}>
-                <Button variant="secondary" size="md" className="w-full">
+              <Button asChild variant="secondary" size="md" className="w-full">
+                <Link href="/sign-in" onClick={() => setMenuOpen(false)}>
                   Sign in
-                </Button>
-              </Link>
-              <Link href="/sign-in?demo=1" onClick={() => setMenuOpen(false)}>
-                <Button variant="primary" size="md" className="w-full">
+                </Link>
+              </Button>
+              <Button asChild variant="primary" size="md" className="w-full">
+                <Link href="/sign-in?demo=1" onClick={() => setMenuOpen(false)}>
                   Start a demo
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </nav>
         </div>

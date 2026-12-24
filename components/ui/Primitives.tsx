@@ -5,6 +5,7 @@ import { Check, Copy, AlertTriangle, RefreshCw } from 'lucide-react';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { cn } from '@/lib/utils';
 import { MiniGraph } from '@/components/brand/MiniGraph';
+import { Slot } from '@radix-ui/react-slot';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
@@ -12,10 +13,11 @@ export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  asChild?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'secondary', size = 'md', type = 'button', ...props }, ref) => {
+  ({ className, variant = 'secondary', size = 'md', type = 'button', asChild = false, ...props }, ref) => {
     const variants: Record<ButtonVariant, string> = {
       primary:
         'bg-brand-fill text-on-brand font-semibold hover:brightness-95 active:scale-[0.99] border border-transparent',
@@ -34,10 +36,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       icon: 'h-8 w-8 p-0 rounded-[6px] justify-center',
     };
 
+    const Comp = asChild ? Slot : 'button';
+
     return (
-      <button
+      <Comp
         ref={ref}
-        type={type}
+        {...(asChild ? {} : { type })}
         className={cn(
           'inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-[background-color,color,border-color,transform] duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
           variants[variant],

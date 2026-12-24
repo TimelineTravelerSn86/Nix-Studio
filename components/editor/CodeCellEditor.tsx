@@ -10,6 +10,9 @@ import { nix } from '@replit/codemirror-lang-nix';
 import { markdown } from '@codemirror/lang-markdown';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
 import type { CellType } from '@/lib/api/types';
+import { Annotation } from '@codemirror/state';
+
+const externalSync = Annotation.define<boolean>();
 
 const tokenHighlightStyle = HighlightStyle.define([
   { tag: [t.keyword, t.controlKeyword, t.operatorKeyword], color: 'var(--brand)' },
@@ -156,7 +159,7 @@ export function CodeCellEditor({
           'aria-label': `${ariaLabel} (Press Escape then Tab to leave editor)`,
         }),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
+          if (update.docChanged && !update.transactions.some((t) => t.annotation(externalSync))) {
             callbacksRef.current.onChange?.(update.state.doc.toString());
           }
           if (update.focusChanged && update.view.hasFocus) {
@@ -189,6 +192,7 @@ export function CodeCellEditor({
     if (current !== value) {
       view.dispatch({
         changes: { from: 0, to: current.length, insert: value },
+        annotations: externalSync.of(true),
       });
     }
   }, [value]);

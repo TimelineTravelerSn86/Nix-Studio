@@ -79,16 +79,16 @@ export default async function LandingPage({
               NixOS machine.
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <Link href="/sign-in?demo=1">
-                <Button variant="primary" size="lg">
+              <Button asChild variant="primary" size="lg">
+                <Link href="/sign-in?demo=1">
                   Start a demo
-                </Button>
-              </Link>
-              <Link href="/sign-in">
-                <Button variant="secondary" size="lg">
+                </Link>
+              </Button>
+              <Button asChild variant="secondary" size="lg">
+                <Link href="/sign-in">
                   Sign in
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               <a
                 href={siteConfig.repoUrl}
                 target="_blank"
@@ -341,11 +341,11 @@ export default async function LandingPage({
             Look inside a build.
           </h2>
           <div>
-            <Link href="/sign-in?demo=1">
-              <Button variant="primary" size="lg">
+            <Button asChild variant="primary" size="lg">
+              <Link href="/sign-in?demo=1">
                 Start a demo
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

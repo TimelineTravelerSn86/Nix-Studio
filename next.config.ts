@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     proxyTimeout: 120_000,
+    // Next 15 name. In Next 16 this becomes proxyClientMaxBodySize.
+    middlewareClientMaxBodySize: '70mb',
   },
   images: {
     remotePatterns: [
