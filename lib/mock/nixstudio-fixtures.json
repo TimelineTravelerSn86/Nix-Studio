@@ -1,0 +1,4254 @@
+{
+ "_about": "Real responses captured from the Nix Studio backend (commit 94cdedf) in simulated mode. Use them as the data for mock mode. Shapes are exact; ids, hashes and timestamps are examples. Streaming responses are the raw text/event-stream body. Sample package sizes and hashes are invented by the backend's samples.",
+ "health": {
+  "request": "GET /health",
+  "status": 200,
+  "response": {
+   "status": "degraded",
+   "state": "started",
+   "components": {
+    "arche.settings": {
+     "status": "ok",
+     "detail": "",
+     "data": {
+      "revision": "22008d4986f8f38f",
+      "layers": [
+       "default",
+       "env",
+       "override"
+      ],
+      "settings": 146
+     }
+    },
+    "arche.logging": {
+     "status": "ok",
+     "detail": "",
+     "data": {
+      "sinks": 1
+     }
+    },
+    "arche.pool": {
+     "status": "ok",
+     "detail": "0 running, 0 waiting",
+     "data": {
+      "submitted": 1,
+      "started": 1,
+      "succeeded": 1,
+      "failed": 0,
+      "cancelled": 0,
+      "timed_out": 0,
+      "retried": 0,
+      "rejected": 0,
+      "pending_threads": 0,
+      "pending_async": 0,
+      "running_threads": 0,
+      "running_async": 0,
+      "workers": 1,
+      "closed": false
+     }
+    },
+    "arche.ext.database": {
+     "status": "ok",
+     "detail": "",
+     "data": {
+      "path": "state/arche.sqlite3",
+      "latency_ms": 0.043,
+      "schema": {
+       "arche.limits": 1,
+       "nixstudio.notebooks": 1,
+       "nixstudio.auth": 2
+      }
+     }
+    },
+    "arche.telemetry": {
+     "status": "ok",
+     "detail": "3 series, 1 spans",
+     "data": {
+      "enabled": true,
+      "series": 3,
+      "dropped_series": 0,
+      "collector_errors": 0,
+      "spans_recorded": 1,
+      "spans_unsampled": 0,
+      "exporter": "none",
+      "exported": 0,
+      "export_failures": 0,
+      "export_dropped": 0,
+      "last_error": null
+     }
+    },
+    "arche.limits": {
+     "status": "ok",
+     "detail": "0 admitted, 0 refused",
+     "data": {
+      "enabled": true,
+      "rules": 6,
+      "tracked": 0,
+      "max_keys": 10000,
+      "allowed": 0,
+      "denied": 0,
+      "evicted": 0,
+      "evicted_lossy": 0,
+      "unknown_overrides": []
+     }
+    },
+    "nixstudio.runner": {
+     "status": "degraded",
+     "detail": "nix-instantiate not found: cells run in simulated mode",
+     "data": {
+      "mode": "auto",
+      "nix_available": false,
+      "bash_enabled": false,
+      "sandbox": "unavailable",
+      "active": 0,
+      "waiting": 0,
+      "concurrency": 4,
+      "queue_size": 16
+     }
+    },
+    "nixstudio.notebooks": {
+     "status": "ok",
+     "detail": "",
+     "data": {
+      "notebooks": 0,
+      "cells": 0,
+      "schema": 1,
+      "can_run": true
+     }
+    },
+    "nixstudio.nix": {
+     "status": "ok",
+     "detail": "",
+     "data": {
+      "available": false,
+      "note": "nix is not installed here: only pasted data and samples can be analysed"
+     }
+    },
+    "nixstudio.closure": {
+     "status": "ok",
+     "detail": "",
+     "data": {
+      "nix": false,
+      "samples": 3,
+      "cached": 0,
+      "installables": false
+     }
+    },
+    "nixstudio.diff": {
+     "status": "ok",
+     "detail": "",
+     "data": {
+      "nix": false,
+      "samples": 2,
+      "closures": true
+     }
+    },
+    "nixstudio.catalog": {
+     "status": "ok",
+     "detail": "",
+     "data": {
+      "entries": 13,
+      "tags": 15,
+      "can_inject": true
+     }
+    },
+    "nixstudio.terminal": {
+     "status": "ok",
+     "detail": "",
+     "data": {
+      "sessions": 0,
+      "commands": 36,
+      "packages": 30,
+      "eval": true
+     }
+    },
+    "nixstudio.auth": {
+     "status": "ok",
+     "detail": "",
+     "data": {
+      "mode": "open",
+      "providers": [],
+      "demo": true,
+      "users": 0,
+      "demo_users": 0,
+      "sessions": 0,
+      "pending_logins": 0
+     }
+    }
+   },
+   "impact": {
+    "nixstudio.notebooks": {
+     "status": "degraded",
+     "blocked_by": [
+      "nixstudio.runner"
+     ]
+    },
+    "nixstudio.catalog": {
+     "status": "degraded",
+     "blocked_by": [
+      "nixstudio.notebooks"
+     ]
+    },
+    "nixstudio.terminal": {
+     "status": "degraded",
+     "blocked_by": [
+      "nixstudio.runner"
+     ]
+    },
+    "nixstudio.auth": {
+     "status": "degraded",
+     "blocked_by": [
+      "nixstudio.notebooks",
+      "nixstudio.terminal"
+     ]
+    }
+   }
+  }
+ },
+ "auth_providers": {
+  "request": "GET /api/auth/providers",
+  "status": 200,
+  "response": {
+   "mode": "open",
+   "providers": [],
+   "demo": {
+    "enabled": true,
+    "ttl": 86400.0,
+    "needs_password": false
+   }
+  }
+ },
+ "auth_me_open": {
+  "request": "GET /api/auth/me",
+  "status": 200,
+  "response": {
+   "user": {
+    "id": "demo",
+    "kind": "builtin",
+    "provider": "builtin",
+    "name": "Local user",
+    "email": null,
+    "avatar_url": null,
+    "created_at": 0.0,
+    "expires_at": null
+   },
+   "session": null,
+   "mode": "open",
+   "token": null
+  }
+ },
+ "runner_status": {
+  "request": "GET /api/runner",
+  "status": 200,
+  "response": {
+   "mode": "auto",
+   "nix_available": false,
+   "bash_enabled": false,
+   "sandbox": "unavailable",
+   "active": 0,
+   "waiting": 0,
+   "concurrency": 4,
+   "queue_size": 16
+  }
+ },
+ "run_ok": {
+  "request": "POST /api/run",
+  "body": {
+   "code": "let x = 2; in x * 21"
+  },
+  "status": 200,
+  "response": {
+   "runner": "simulated",
+   "command": "nix-instantiate --eval --strict --expr <code> (simulated)",
+   "stdout": "42\n",
+   "stderr": "",
+   "exit_code": 0,
+   "duration_ms": 0.009869999999523316,
+   "timed_out": false,
+   "truncated": false,
+   "ok": true
+  }
+ },
+ "run_unknown_simulated": {
+  "request": "POST /api/run",
+  "body": {
+   "code": "1 + 123456"
+  },
+  "status": 200,
+  "response": {
+   "runner": "simulated",
+   "command": "nix-instantiate --eval --strict --expr <code> (simulated)",
+   "stdout": "",
+   "stderr": "error: the simulated runner only knows a few prepared examples and cannot evaluate this. Install Nix (or set runner_mode to auto/subprocess) to run it.\n",
+   "exit_code": 1,
+   "duration_ms": 0.012436999995202314,
+   "timed_out": false,
+   "truncated": false,
+   "ok": false
+  }
+ },
+ "run_bash": {
+  "request": "POST /api/run",
+  "body": {
+   "code": "echo hello",
+   "kind": "bash"
+  },
+  "status": 200,
+  "response": {
+   "runner": "simulated",
+   "command": "bash -c <code>  (simulated)",
+   "stdout": "hello\n",
+   "stderr": "",
+   "exit_code": 0,
+   "duration_ms": 0.004975999999601299,
+   "timed_out": false,
+   "truncated": false,
+   "ok": true
+  }
+ },
+ "run_stream": {
+  "request": "POST /api/run/stream",
+  "body": {
+   "code": "let x = 2; in x * 21"
+  },
+  "status": 200,
+  "response": "id: 1\nevent: started\ndata: {\"runner\":\"simulated\"}\n\nid: 2\nevent: output\ndata: {\"stream\":\"stdout\",\"text\":\"42\\n\"}\n\nid: 3\nevent: finished\ndata: {\"execution\":{\"runner\":\"simulated\",\"command\":\"nix-instantiate --eval --strict --expr <code> (simulated)\",\"stdout\":\"42\\n\",\"stderr\":\"\",\"exit_code\":0,\"duration_ms\":0.022354999998697167,\"timed_out\":false,\"truncated\":false,\"ok\":true}}\n\n"
+ },
+ "notebook_create": {
+  "request": "POST /api/notebooks",
+  "body": {
+   "title": "Learning let",
+   "tags": [
+    "nix",
+    "basics"
+   ],
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# let ... in\n\nBind names, then use them."
+    },
+    {
+     "kind": "nix",
+     "source": "let x = 2; in x * 21"
+    },
+    {
+     "kind": "bash",
+     "source": "echo hello"
+    }
+   ]
+  },
+  "status": 201,
+  "response": {
+   "id": "7a10e194f3f75766",
+   "title": "Learning let",
+   "tags": [
+    "basics",
+    "nix"
+   ],
+   "metadata": {},
+   "revision": 1,
+   "created_at": 1798038269.439767,
+   "updated_at": 1798038269.439767,
+   "cells": [
+    {
+     "id": "836a98850e71",
+     "kind": "markdown",
+     "source": "# let ... in\n\nBind names, then use them.",
+     "mode": "eval",
+     "json_output": false,
+     "execution_count": null,
+     "outputs": [],
+     "last_run": null,
+     "metadata": {}
+    },
+    {
+     "id": "8a0b94abd624",
+     "kind": "nix",
+     "source": "let x = 2; in x * 21",
+     "mode": "eval",
+     "json_output": false,
+     "execution_count": null,
+     "outputs": [],
+     "last_run": null,
+     "metadata": {}
+    },
+    {
+     "id": "2269b0ce4d1b",
+     "kind": "bash",
+     "source": "echo hello",
+     "mode": "eval",
+     "json_output": false,
+     "execution_count": null,
+     "outputs": [],
+     "last_run": null,
+     "metadata": {}
+    }
+   ]
+  }
+ },
+ "notebook_cell_run": {
+  "request": "POST /api/notebooks/7a10e194f3f75766/cells/8a0b94abd624/run",
+  "status": 200,
+  "response": {
+   "cell": {
+    "id": "8a0b94abd624",
+    "kind": "nix",
+    "source": "let x = 2; in x * 21",
+    "mode": "eval",
+    "json_output": false,
+    "execution_count": 1,
+    "outputs": [
+     {
+      "stream": "stdout",
+      "text": "42\n"
+     }
+    ],
+    "last_run": {
+     "runner": "simulated",
+     "command": "nix-instantiate --eval --strict --expr <code> (simulated)",
+     "exit_code": 0,
+     "duration_ms": 0.006590000012351993,
+     "timed_out": false,
+     "truncated": false,
+     "ran_at": 1798038269.4443197,
+     "ok": true
+    },
+    "metadata": {}
+   },
+   "execution": {
+    "runner": "simulated",
+    "command": "nix-instantiate --eval --strict --expr <code> (simulated)",
+    "stdout": "42\n",
+    "stderr": "",
+    "exit_code": 0,
+    "duration_ms": 0.006590000012351993,
+    "timed_out": false,
+    "truncated": false,
+    "ok": true
+   },
+   "stored": true
+  }
+ },
+ "notebook_cell_run_stream": {
+  "request": "POST /api/notebooks/7a10e194f3f75766/cells/8a0b94abd624/run/stream",
+  "status": 200,
+  "response": "id: 1\nevent: started\ndata: {\"cell_id\":\"8a0b94abd624\",\"runner\":\"simulated\"}\n\nid: 2\nevent: output\ndata: {\"cell_id\":\"8a0b94abd624\",\"stream\":\"stdout\",\"text\":\"42\\n\"}\n\nid: 3\nevent: finished\ndata: {\"cell_id\":\"8a0b94abd624\",\"stored\":true,\"cell\":{\"id\":\"8a0b94abd624\",\"kind\":\"nix\",\"source\":\"let x = 2; in x * 21\",\"mode\":\"eval\",\"json_output\":false,\"execution_count\":2,\"outputs\":[{\"stream\":\"stdout\",\"text\":\"42\\n\"}],\"last_run\":{\"runner\":\"simulated\",\"command\":\"nix-instantiate --eval --strict --expr <code> (simulated)\",\"exit_code\":0,\"duration_ms\":0.014934000006405768,\"timed_out\":false,\"truncated\":false,\"ran_at\":1798038269.448146,\"ok\":true},\"metadata\":{}},\"execution\":{\"runner\":\"simulated\",\"command\":\"nix-instantiate --eval --strict --expr <code> (simulated)\",\"stdout\":\"42\\n\",\"stderr\":\"\",\"exit_code\":0,\"duration_ms\":0.014934000006405768,\"timed_out\":false,\"truncated\":false,\"ok\":true}}\n\n"
+ },
+ "notebook_run_all_stream": {
+  "request": "POST /api/notebooks/7a10e194f3f75766/run/stream",
+  "status": 200,
+  "response": "id: 1\nevent: started\ndata: {\"cell_id\":\"8a0b94abd624\",\"runner\":\"simulated\"}\n\nid: 2\nevent: output\ndata: {\"cell_id\":\"8a0b94abd624\",\"stream\":\"stdout\",\"text\":\"42\\n\"}\n\nid: 3\nevent: finished\ndata: {\"cell_id\":\"8a0b94abd624\",\"stored\":true,\"cell\":{\"id\":\"8a0b94abd624\",\"kind\":\"nix\",\"source\":\"let x = 2; in x * 21\",\"mode\":\"eval\",\"json_output\":false,\"execution_count\":3,\"outputs\":[{\"stream\":\"stdout\",\"text\":\"42\\n\"}],\"last_run\":{\"runner\":\"simulated\",\"command\":\"nix-instantiate --eval --strict --expr <code> (simulated)\",\"exit_code\":0,\"duration_ms\":0.015026999989231626,\"timed_out\":false,\"truncated\":false,\"ran_at\":1798038269.4525874,\"ok\":true},\"metadata\":{}},\"execution\":{\"runner\":\"simulated\",\"command\":\"nix-instantiate --eval --strict --expr <code> (simulated)\",\"stdout\":\"42\\n\",\"stderr\":\"\",\"exit_code\":0,\"duration_ms\":0.015026999989231626,\"timed_out\":false,\"truncated\":false,\"ok\":true}}\n\nid: 4\nevent: started\ndata: {\"cell_id\":\"2269b0ce4d1b\",\"runner\":\"simulated\"}\n\nid: 5\nevent: output\ndata: {\"cell_id\":\"2269b0ce4d1b\",\"stream\":\"stdout\",\"text\":\"hello\\n\"}\n\nid: 6\nevent: finished\ndata: {\"cell_id\":\"2269b0ce4d1b\",\"stored\":true,\"cell\":{\"id\":\"2269b0ce4d1b\",\"kind\":\"bash\",\"source\":\"echo hello\",\"mode\":\"eval\",\"json_output\":false,\"execution_count\":4,\"outputs\":[{\"stream\":\"stdout\",\"text\":\"hello\\n\"}],\"last_run\":{\"runner\":\"simulated\",\"command\":\"bash -c <code>  (simulated)\",\"exit_code\":0,\"duration_ms\":0.00854900000035741,\"timed_out\":false,\"truncated\":false,\"ran_at\":1798038269.4538586,\"ok\":true},\"metadata\":{}},\"execution\":{\"runner\":\"simulated\",\"command\":\"bash -c <code>  (simulated)\",\"stdout\":\"hello\\n\",\"stderr\":\"\",\"exit_code\":0,\"duration_ms\":0.00854900000035741,\"timed_out\":false,\"truncated\":false,\"ok\":true}}\n\nid: 7\nevent: done\ndata: {\"ran\":2,\"failed\":0,\"skipped\":0,\"stopped\":false}\n\n"
+ },
+ "notebook_get": {
+  "request": "GET /api/notebooks/7a10e194f3f75766",
+  "status": 200,
+  "response": {
+   "id": "7a10e194f3f75766",
+   "title": "Learning let",
+   "tags": [
+    "basics",
+    "nix"
+   ],
+   "metadata": {},
+   "revision": 1,
+   "created_at": 1798038269.439767,
+   "updated_at": 1798038269.4538586,
+   "cells": [
+    {
+     "id": "836a98850e71",
+     "kind": "markdown",
+     "source": "# let ... in\n\nBind names, then use them.",
+     "mode": "eval",
+     "json_output": false,
+     "execution_count": null,
+     "outputs": [],
+     "last_run": null,
+     "metadata": {}
+    },
+    {
+     "id": "8a0b94abd624",
+     "kind": "nix",
+     "source": "let x = 2; in x * 21",
+     "mode": "eval",
+     "json_output": false,
+     "execution_count": 3,
+     "outputs": [
+      {
+       "stream": "stdout",
+       "text": "42\n"
+      }
+     ],
+     "last_run": {
+      "runner": "simulated",
+      "command": "nix-instantiate --eval --strict --expr <code> (simulated)",
+      "exit_code": 0,
+      "duration_ms": 0.015026999989231626,
+      "timed_out": false,
+      "truncated": false,
+      "ran_at": 1798038269.4525874,
+      "ok": true
+     },
+     "metadata": {}
+    },
+    {
+     "id": "2269b0ce4d1b",
+     "kind": "bash",
+     "source": "echo hello",
+     "mode": "eval",
+     "json_output": false,
+     "execution_count": 4,
+     "outputs": [
+      {
+       "stream": "stdout",
+       "text": "hello\n"
+      }
+     ],
+     "last_run": {
+      "runner": "simulated",
+      "command": "bash -c <code>  (simulated)",
+      "exit_code": 0,
+      "duration_ms": 0.00854900000035741,
+      "timed_out": false,
+      "truncated": false,
+      "ran_at": 1798038269.4538586,
+      "ok": true
+     },
+     "metadata": {}
+    }
+   ]
+  }
+ },
+ "notebook_list": {
+  "request": "GET /api/notebooks",
+  "status": 200,
+  "response": {
+   "items": [
+    {
+     "id": "7a10e194f3f75766",
+     "title": "Learning let",
+     "tags": [
+      "basics",
+      "nix"
+     ],
+     "cell_count": 3,
+     "created_at": 1798038269.439767,
+     "updated_at": 1798038269.4538586,
+     "revision": 1
+    }
+   ],
+   "total": 1,
+   "limit": 50,
+   "offset": 0
+  }
+ },
+ "notebook_patch": {
+  "request": "PATCH /api/notebooks/7a10e194f3f75766",
+  "body": {
+   "title": "Learning let"
+  },
+  "status": 200,
+  "response": {
+   "id": "7a10e194f3f75766",
+   "title": "Learning let",
+   "tags": [
+    "basics",
+    "nix"
+   ],
+   "cell_count": 3,
+   "created_at": 1798038269.439767,
+   "updated_at": 1798038269.4538586,
+   "revision": 1
+  }
+ },
+ "cell_add": {
+  "request": "POST /api/notebooks/7a10e194f3f75766/cells",
+  "body": {
+   "kind": "nix",
+   "source": "1 + 1",
+   "index": 1
+  },
+  "status": 201,
+  "response": {
+   "revision": 2,
+   "updated_at": 1798038269.4665763,
+   "cell": {
+    "id": "c5c6025e67f5",
+    "kind": "nix",
+    "source": "1 + 1",
+    "mode": "eval",
+    "json_output": false,
+    "execution_count": null,
+    "outputs": [],
+    "last_run": null,
+    "metadata": {}
+   }
+  }
+ },
+ "tags": {
+  "request": "GET /api/tags",
+  "status": 200,
+  "response": [
+   {
+    "tag": "basics",
+    "count": 1
+   },
+   {
+    "tag": "nix",
+    "count": 1
+   }
+  ]
+ },
+ "search": {
+  "request": "GET /api/search?q=let",
+  "status": 200,
+  "response": [
+   {
+    "notebook_id": "7a10e194f3f75766",
+    "notebook_title": "Learning let",
+    "match": "title",
+    "cell_id": null,
+    "cell_index": null,
+    "kind": null,
+    "line": null,
+    "snippet": ""
+   },
+   {
+    "notebook_id": "7a10e194f3f75766",
+    "notebook_title": "Learning let",
+    "match": "cell",
+    "cell_id": "8a0b94abd624",
+    "cell_index": 2,
+    "kind": "nix",
+    "line": 1,
+    "snippet": "let x = 2; in x * 21"
+   },
+   {
+    "notebook_id": "7a10e194f3f75766",
+    "notebook_title": "Learning let",
+    "match": "cell",
+    "cell_id": "836a98850e71",
+    "cell_index": 0,
+    "kind": "markdown",
+    "line": 1,
+    "snippet": "# let ... in Bind names, then use them."
+   }
+  ]
+ },
+ "formats": {
+  "request": "GET /api/formats",
+  "status": 200,
+  "response": [
+   {
+    "name": "ipynb",
+    "extension": ".ipynb",
+    "media_type": "application/x-ipynb+json",
+    "description": "Jupyter notebook (nbformat 4): opens in Jupyter, VS Code and GitHub."
+   },
+   {
+    "name": "json",
+    "extension": ".json",
+    "media_type": "application/json",
+    "description": "Nix Studio JSON: lossless, including outputs and run telemetry."
+   },
+   {
+    "name": "nix",
+    "extension": ".nix",
+    "media_type": "text/x-nix",
+    "description": "Plain text with # %% markers: readable in any editor, friendly to git."
+   }
+  ]
+ },
+ "export_nix": {
+  "request": "GET /api/notebooks/7a10e194f3f75766/export?format=nix",
+  "status": 200,
+  "response": "# title: Learning let\n# tags: basics, nix\n\n# %% [markdown]\n# # let ... in\n#\n# Bind names, then use them.\n\n# %% nix\n1 + 1\n\n# %% nix\nlet x = 2; in x * 21\n\n# %% bash\n# echo hello\n"
+ },
+ "catalog_list": {
+  "request": "GET /api/catalog?limit=100",
+  "status": 200,
+  "response": {
+   "items": [
+    {
+     "id": "hashing",
+     "title": "Hashes",
+     "summary": "The hash function behind store paths, one call away.",
+     "level": "beginner",
+     "needs": "pure",
+     "tags": [
+      "hashes",
+      "builtins"
+     ],
+     "cell_count": 3,
+     "runnable_count": 2,
+     "has_closure": false,
+     "has_diff": false
+    },
+    {
+     "id": "names-and-versions",
+     "title": "Names and versions",
+     "summary": "How Nix splits a package name and decides which version is newer.",
+     "level": "beginner",
+     "needs": "pure",
+     "tags": [
+      "versions",
+      "builtins",
+      "diff"
+     ],
+     "cell_count": 5,
+     "runnable_count": 4,
+     "has_closure": false,
+     "has_diff": false
+    },
+    {
+     "id": "run-command",
+     "title": "runCommand: a derivation from a script",
+     "summary": "The quickest way to turn a shell snippet into a store path with nixpkgs.",
+     "level": "beginner",
+     "needs": "nixpkgs",
+     "tags": [
+      "derivation",
+      "nixpkgs"
+     ],
+     "cell_count": 2,
+     "runnable_count": 1,
+     "has_closure": false,
+     "has_diff": false
+    },
+    {
+     "id": "first-derivation",
+     "title": "The smallest derivation",
+     "summary": "Write a build recipe by hand and see where Nix puts it.",
+     "level": "beginner",
+     "needs": "pure",
+     "tags": [
+      "derivation",
+      "basics"
+     ],
+     "cell_count": 4,
+     "runnable_count": 2,
+     "has_closure": false,
+     "has_diff": false
+    },
+    {
+     "id": "derivation-value",
+     "title": "What a derivation value contains",
+     "summary": "A derivation is an ordinary attribute set with a few extra attributes.",
+     "level": "beginner",
+     "needs": "pure",
+     "tags": [
+      "derivation",
+      "basics",
+      "builtins"
+     ],
+     "cell_count": 2,
+     "runnable_count": 1,
+     "has_closure": false,
+     "has_diff": false
+    },
+    {
+     "id": "dev-shell",
+     "title": "A development shell",
+     "summary": "Describe the tools a project needs; `nix-shell` puts them on your PATH.",
+     "level": "intermediate",
+     "needs": "nixpkgs",
+     "tags": [
+      "shell",
+      "nixpkgs"
+     ],
+     "cell_count": 2,
+     "runnable_count": 1,
+     "has_closure": false,
+     "has_diff": false
+    },
+    {
+     "id": "build-dependencies",
+     "title": "Dependencies come from interpolation",
+     "summary": "Mention one derivation inside another and Nix records a dependency.",
+     "level": "intermediate",
+     "needs": "pure",
+     "tags": [
+      "derivation",
+      "dependencies"
+     ],
+     "cell_count": 4,
+     "runnable_count": 2,
+     "has_closure": false,
+     "has_diff": false
+    },
+    {
+     "id": "fixed-output",
+     "title": "Fixed-output derivations",
+     "summary": "Declare the hash of the result up front, as downloads do.",
+     "level": "intermediate",
+     "needs": "pure",
+     "tags": [
+      "derivation",
+      "hashes",
+      "fixed-output"
+     ],
+     "cell_count": 2,
+     "runnable_count": 1,
+     "has_closure": false,
+     "has_diff": false
+    },
+    {
+     "id": "multiple-outputs",
+     "title": "Several outputs",
+     "summary": "One recipe, several store paths: a binary and its documentation.",
+     "level": "intermediate",
+     "needs": "pure",
+     "tags": [
+      "derivation",
+      "outputs"
+     ],
+     "cell_count": 3,
+     "runnable_count": 2,
+     "has_closure": false,
+     "has_diff": false
+    },
+    {
+     "id": "stdenv-mkderivation",
+     "title": "stdenv.mkDerivation",
+     "summary": "The standard way to package software, reduced to an install phase.",
+     "level": "intermediate",
+     "needs": "nixpkgs",
+     "tags": [
+      "derivation",
+      "nixpkgs",
+      "stdenv"
+     ],
+     "cell_count": 2,
+     "runnable_count": 1,
+     "has_closure": false,
+     "has_diff": false
+    },
+    {
+     "id": "why-builds-differ",
+     "title": "Why do two builds differ?",
+     "summary": "A changed compiler flag gives a different recipe, and a different store path.",
+     "level": "intermediate",
+     "needs": "pure",
+     "tags": [
+      "derivation",
+      "diff"
+     ],
+     "cell_count": 3,
+     "runnable_count": 2,
+     "has_closure": false,
+     "has_diff": true
+    },
+    {
+     "id": "override-attrs",
+     "title": "Change a package with overrideAttrs",
+     "summary": "Rebuild hello with another configure flag, then compare it with the original.",
+     "level": "advanced",
+     "needs": "nixpkgs",
+     "tags": [
+      "nixpkgs",
+      "overrides",
+      "closure",
+      "diff"
+     ],
+     "cell_count": 2,
+     "runnable_count": 1,
+     "has_closure": true,
+     "has_diff": true
+    },
+    {
+     "id": "mini-mkderivation",
+     "title": "Write your own mkDerivation",
+     "summary": "A function that wraps `derivation`, the way stdenv does at larger scale.",
+     "level": "advanced",
+     "needs": "pure",
+     "tags": [
+      "derivation",
+      "functions"
+     ],
+     "cell_count": 2,
+     "runnable_count": 1,
+     "has_closure": false,
+     "has_diff": false
+    }
+   ],
+   "total": 13,
+   "limit": 100,
+   "offset": 0
+  }
+ },
+ "catalog_tags": {
+  "request": "GET /api/catalog/tags",
+  "status": 200,
+  "response": [
+   {
+    "tag": "derivation",
+    "count": 9
+   },
+   {
+    "tag": "nixpkgs",
+    "count": 4
+   },
+   {
+    "tag": "builtins",
+    "count": 3
+   },
+   {
+    "tag": "diff",
+    "count": 3
+   },
+   {
+    "tag": "basics",
+    "count": 2
+   },
+   {
+    "tag": "hashes",
+    "count": 2
+   },
+   {
+    "tag": "closure",
+    "count": 1
+   },
+   {
+    "tag": "dependencies",
+    "count": 1
+   },
+   {
+    "tag": "fixed-output",
+    "count": 1
+   },
+   {
+    "tag": "functions",
+    "count": 1
+   },
+   {
+    "tag": "outputs",
+    "count": 1
+   },
+   {
+    "tag": "overrides",
+    "count": 1
+   },
+   {
+    "tag": "shell",
+    "count": 1
+   },
+   {
+    "tag": "stdenv",
+    "count": 1
+   },
+   {
+    "tag": "versions",
+    "count": 1
+   }
+  ]
+ },
+ "catalog_status": {
+  "request": "GET /api/catalog/status",
+  "status": 200,
+  "response": {
+   "entries": 13,
+   "tags": 15,
+   "sources": [
+    "builtin"
+   ],
+   "can_inject": true,
+   "simulated_answers": 10
+  }
+ },
+ "catalog_entry": {
+  "request": "GET /api/catalog/names-and-versions",
+  "status": 200,
+  "response": {
+   "id": "names-and-versions",
+   "title": "Names and versions",
+   "summary": "How Nix splits a package name and decides which version is newer.",
+   "level": "beginner",
+   "needs": "pure",
+   "tags": [
+    "versions",
+    "builtins",
+    "diff"
+   ],
+   "cell_count": 5,
+   "runnable_count": 4,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# Names and versions\n\nA store path ends in `<name>-<version>`. Nix finds the version at the first dash that\nis followed by a digit, and compares versions piece by piece, comparing numbers as\nnumbers. The closure and diff views use exactly these rules to say \"upgraded\" or\n\"downgraded\".",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "builtins.parseDrvName \"hello-2.12.1\"",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "{ name = \"hello\"; version = \"2.12.1\"; }\n"
+    },
+    {
+     "kind": "nix",
+     "source": "builtins.compareVersions \"2.38-27\" \"2.39-5\"",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "-1\n"
+    },
+    {
+     "kind": "nix",
+     "source": "builtins.compareVersions \"1.9\" \"1.10\"",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "-1\n"
+    },
+    {
+     "kind": "nix",
+     "source": "builtins.compareVersions \"1.0pre\" \"1.0\"",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "-1\n"
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "hashing"
+   ]
+  }
+ },
+ "catalog_inject": {
+  "request": "POST /api/catalog/hashing/inject",
+  "status": 201,
+  "response": {
+   "entry": "hashing",
+   "created": true,
+   "notebook_id": "032cd102791351f2",
+   "revision": 1,
+   "cells": [
+    {
+     "id": "fae00a62ddd6",
+     "kind": "markdown",
+     "source": "# Hashes\n\nThe 32 characters at the start of a store path are a hash. `builtins.hashString`\ngives you the same kind of function for any text, in hexadecimal.",
+     "mode": "eval",
+     "json_output": false,
+     "execution_count": null,
+     "outputs": [],
+     "last_run": null,
+     "metadata": {
+      "catalog": {
+       "entry": "hashing",
+       "part": 0
+      }
+     }
+    },
+    {
+     "id": "7f3efa7fb6e7",
+     "kind": "nix",
+     "source": "builtins.hashString \"sha256\" \"hello\"",
+     "mode": "eval",
+     "json_output": false,
+     "execution_count": null,
+     "outputs": [],
+     "last_run": null,
+     "metadata": {
+      "catalog": {
+       "entry": "hashing",
+       "part": 1
+      }
+     }
+    },
+    {
+     "id": "df38136a42ca",
+     "kind": "nix",
+     "source": "builtins.hashString \"md5\" \"\"",
+     "mode": "eval",
+     "json_output": false,
+     "execution_count": null,
+     "outputs": [],
+     "last_run": null,
+     "metadata": {
+      "catalog": {
+       "entry": "hashing",
+       "part": 2
+      }
+     }
+    }
+   ]
+  }
+ },
+ "closure_status": {
+  "request": "GET /api/closures/status",
+  "status": 200,
+  "response": {
+   "nix_available": false,
+   "installables_allowed": false,
+   "samples": [
+    "hello",
+    "hello-patched",
+    "python"
+   ],
+   "cached": 0
+  }
+ },
+ "closure_node": {
+  "request": "GET /api/closures/eb8fbc19b6dfb8964049/nodes/glibc",
+  "status": 200,
+  "response": {
+   "node": {
+    "id": "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+    "path": "/nix/store/n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+    "hash": "n6bwybm5al10n1nyk1czfd2ylf8z4gir",
+    "name": "glibc-2.38-27",
+    "pname": "glibc",
+    "version": "2.38-27",
+    "size": 31005712,
+    "closure_size": 33307288,
+    "closure_count": 4,
+    "references": 3,
+    "referrers": 1,
+    "depth": 1,
+    "in_cycle": false
+   },
+   "references": [
+    {
+     "id": "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "path": "/nix/store/59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "hash": "59fjqflrnl6lm8j1paz39fwvyrcgw89s",
+     "name": "libidn2-2.3.4",
+     "pname": "libidn2",
+     "version": "2.3.4",
+     "size": 345104,
+     "closure_size": 2162368,
+     "closure_count": 2,
+     "references": 1,
+     "referrers": 1,
+     "depth": 2,
+     "in_cycle": false
+    },
+    {
+     "id": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+     "path": "/nix/store/3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+     "hash": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7",
+     "name": "libunistring-1.1",
+     "pname": "libunistring",
+     "version": "1.1",
+     "size": 1817264,
+     "closure_size": 1817264,
+     "closure_count": 1,
+     "references": 0,
+     "referrers": 2,
+     "depth": 3,
+     "in_cycle": false
+    },
+    {
+     "id": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+     "path": "/nix/store/dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+     "hash": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51",
+     "name": "xgcc-13.2.0-libgcc",
+     "pname": "xgcc",
+     "version": "13.2.0-libgcc",
+     "size": 139208,
+     "closure_size": 139208,
+     "closure_count": 1,
+     "references": 0,
+     "referrers": 1,
+     "depth": 2,
+     "in_cycle": false
+    }
+   ],
+   "referrers": [
+    {
+     "id": "pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1",
+     "path": "/nix/store/pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1",
+     "hash": "pk3ddib13ngfwnq2n6l651zwgzmzxjf0",
+     "name": "hello-2.12.1",
+     "pname": "hello",
+     "version": "2.12.1",
+     "size": 226552,
+     "closure_size": 33533840,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 0,
+     "depth": 0,
+     "in_cycle": false
+    }
+   ],
+   "why": [
+    {
+     "id": "pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1",
+     "path": "/nix/store/pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1",
+     "hash": "pk3ddib13ngfwnq2n6l651zwgzmzxjf0",
+     "name": "hello-2.12.1",
+     "pname": "hello",
+     "version": "2.12.1",
+     "size": 226552,
+     "closure_size": 33533840,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 0,
+     "depth": 0,
+     "in_cycle": false
+    },
+    {
+     "id": "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+     "path": "/nix/store/n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+     "hash": "n6bwybm5al10n1nyk1czfd2ylf8z4gir",
+     "name": "glibc-2.38-27",
+     "pname": "glibc",
+     "version": "2.38-27",
+     "size": 31005712,
+     "closure_size": 33307288,
+     "closure_count": 4,
+     "references": 3,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    }
+   ],
+   "deriver": "/nix/store/n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27.drv",
+   "missing": []
+  }
+ },
+ "closure_mermaid": {
+  "request": "GET /api/closures/eb8fbc19b6dfb8964049/mermaid?highlight=glibc&limit=12",
+  "status": 200,
+  "response": "graph TD\n  %% 5 packages, 32.0 MiB\n  n0[\"hello 2.12.1<br/>221.2 KiB\"]\n  n1[\"glibc 2.38-27<br/>29.6 MiB\"]\n  n2[\"libidn2 2.3.4<br/>337.0 KiB\"]\n  n3[\"xgcc 13.2.0-libgcc<br/>135.9 KiB\"]\n  n4[\"libunistring 1.1<br/>1.7 MiB\"]\n  n0 --> n1\n  n1 --> n2\n  n1 --> n3\n  n2 --> n4\n  classDef heavy fill:#fde8e8,stroke:#d33,stroke-width:2px\n  class n1 heavy\n  classDef onpath stroke:#d33,stroke-width:3px\n  class n0,n1 onpath\n  linkStyle 0 stroke:#d33,stroke-width:3px\n"
+ },
+ "closure_weights": {
+  "request": "GET /api/closures/eb8fbc19b6dfb8964049/weights?top=5&by=pname",
+  "status": 200,
+  "response": {
+   "total": 33533840,
+   "items": [
+    {
+     "key": "glibc",
+     "name": "glibc",
+     "size": 31005712,
+     "percent": 92.46096480450792,
+     "count": 1
+    },
+    {
+     "key": "libunistring",
+     "name": "libunistring",
+     "size": 1817264,
+     "percent": 5.419194461475334,
+     "count": 1
+    },
+    {
+     "key": "libidn2",
+     "name": "libidn2",
+     "size": 345104,
+     "percent": 1.0291216275857462,
+     "count": 1
+    },
+    {
+     "key": "hello",
+     "name": "hello",
+     "size": 226552,
+     "percent": 0.6755921779313075,
+     "count": 1
+    },
+    {
+     "key": "xgcc",
+     "name": "xgcc",
+     "size": 139208,
+     "percent": 0.41512692849968863,
+     "count": 1
+    }
+   ],
+   "other": null
+  }
+ },
+ "diff_status": {
+  "request": "GET /api/diff/status",
+  "status": 200,
+  "response": {
+   "nix_available": false,
+   "samples": [
+    "hello",
+    "hello-patched"
+   ]
+  }
+ },
+ "diff_derivations": {
+  "request": "POST /api/diff/derivations",
+  "body": {
+   "a": {
+    "path": "sample:hello"
+   },
+   "b": {
+    "path": "sample:hello-patched"
+   }
+  },
+  "status": 200,
+  "response": {
+   "root": {
+    "a": {
+     "id": "xrs53x5i5s0376iqkzf15ibxk1sqidpm-hello-2.12.1.drv",
+     "path": "/nix/store/xrs53x5i5s0376iqkzf15ibxk1sqidpm-hello-2.12.1.drv",
+     "name": "hello-2.12.1",
+     "pname": "hello",
+     "version": "2.12.1"
+    },
+    "b": {
+     "id": "xh5dmyrbmw88yhj3hs9s8vm5n7z28jan-hello-2.12.1.drv",
+     "path": "/nix/store/xh5dmyrbmw88yhj3hs9s8vm5n7z28jan-hello-2.12.1.drv",
+     "name": "hello-2.12.1",
+     "pname": "hello",
+     "version": "2.12.1"
+    },
+    "identical": false,
+    "system": null,
+    "builder": null,
+    "args": null,
+    "outputs_added": [],
+    "outputs_removed": [],
+    "env": [
+     {
+      "key": "CFLAGS",
+      "kind": "changed",
+      "category": "flags",
+      "only_hashes": false,
+      "a": "-O2",
+      "b": "-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2",
+      "diff": {
+       "style": "tokens",
+       "ops": [
+        {
+         "op": "equal",
+         "text": "-O2"
+        },
+        {
+         "op": "insert",
+         "text": " -fstack-protector-strong -D_FORTIFY_SOURCE=2"
+        }
+       ],
+       "hunks": [],
+       "only_hashes": false,
+       "truncated": false
+      }
+     },
+     {
+      "key": "configureFlags",
+      "kind": "changed",
+      "category": "flags",
+      "only_hashes": false,
+      "a": "",
+      "b": "--enable-hardening",
+      "diff": {
+       "style": "tokens",
+       "ops": [
+        {
+         "op": "insert",
+         "text": "--enable-hardening"
+        }
+       ],
+       "hunks": [],
+       "only_hashes": false,
+       "truncated": false
+      }
+     },
+     {
+      "key": "patches",
+      "kind": "changed",
+      "category": "source",
+      "only_hashes": false,
+      "a": "",
+      "b": "/nix/store/1lvidpvfx68y5j38r798gnxnhlm91d3g-hello-fix-format-string.patch",
+      "diff": {
+       "style": "tokens",
+       "ops": [
+        {
+         "op": "insert",
+         "text": "/nix/store/1lvidpvfx68y5j38r798gnxnhlm91d3g-hello-fix-format-string.patch"
+        }
+       ],
+       "hunks": [],
+       "only_hashes": false,
+       "truncated": false
+      }
+     },
+     {
+      "key": "out",
+      "kind": "changed",
+      "category": "other",
+      "only_hashes": true,
+      "a": "/nix/store/75ry3dpvra8z4b2hcljvnkk7flcpa7wf-hello-2.12.1",
+      "b": "/nix/store/l38h0s11famwhvs13nfi1rripdlcji6p-hello-2.12.1",
+      "diff": {
+       "style": "tokens",
+       "ops": [
+        {
+         "op": "delete",
+         "text": "/nix/store/75ry3dpvra8z4b2hcljvnkk7flcpa7wf-hello-2.12.1"
+        },
+        {
+         "op": "insert",
+         "text": "/nix/store/l38h0s11famwhvs13nfi1rripdlcji6p-hello-2.12.1"
+        }
+       ],
+       "hunks": [],
+       "only_hashes": true,
+       "truncated": false
+      }
+     },
+     {
+      "key": "stdenv",
+      "kind": "changed",
+      "category": "other",
+      "only_hashes": true,
+      "a": "/nix/store/zjh3b5gvi7rdpf7zfai9yg1rzizb4prw-stdenv-linux",
+      "b": "/nix/store/nn2vh4chlicbp9dbk6d8js8blxybh6xf-stdenv-linux",
+      "diff": {
+       "style": "tokens",
+       "ops": [
+        {
+         "op": "delete",
+         "text": "/nix/store/zjh3b5gvi7rdpf7zfai9yg1rzizb4prw-stdenv-linux"
+        },
+        {
+         "op": "insert",
+         "text": "/nix/store/nn2vh4chlicbp9dbk6d8js8blxybh6xf-stdenv-linux"
+        }
+       ],
+       "hunks": [],
+       "only_hashes": true,
+       "truncated": false
+      }
+     }
+    ],
+    "sources": [
+     {
+      "name": "hello-fix-format-string.patch",
+      "kind": "added",
+      "a": null,
+      "b": "/nix/store/1lvidpvfx68y5j38r798gnxnhlm91d3g-hello-fix-format-string.patch"
+     }
+    ],
+    "inputs": [
+     {
+      "pname": "glibc",
+      "kind": "upgraded",
+      "a": {
+       "id": "aapdxqkxb95avdh14gib351pr0ji9zxa-glibc-2.38-27.drv",
+       "path": "/nix/store/aapdxqkxb95avdh14gib351pr0ji9zxa-glibc-2.38-27.drv",
+       "name": "glibc-2.38-27",
+       "pname": "glibc",
+       "version": "2.38-27"
+      },
+      "b": {
+       "id": "px03rlkjdwhm8wzakmx2hwfx9ddgp18n-glibc-2.39-5.drv",
+       "path": "/nix/store/px03rlkjdwhm8wzakmx2hwfx9ddgp18n-glibc-2.39-5.drv",
+       "name": "glibc-2.39-5",
+       "pname": "glibc",
+       "version": "2.39-5"
+      },
+      "outputs_a": [
+       "out",
+       "dev"
+      ],
+      "outputs_b": [
+       "out",
+       "dev"
+      ],
+      "diff": {
+       "a": {
+        "id": "aapdxqkxb95avdh14gib351pr0ji9zxa-glibc-2.38-27.drv",
+        "path": "/nix/store/aapdxqkxb95avdh14gib351pr0ji9zxa-glibc-2.38-27.drv",
+        "name": "glibc-2.38-27",
+        "pname": "glibc",
+        "version": "2.38-27"
+       },
+       "b": {
+        "id": "px03rlkjdwhm8wzakmx2hwfx9ddgp18n-glibc-2.39-5.drv",
+        "path": "/nix/store/px03rlkjdwhm8wzakmx2hwfx9ddgp18n-glibc-2.39-5.drv",
+        "name": "glibc-2.39-5",
+        "pname": "glibc",
+        "version": "2.39-5"
+       },
+       "identical": false,
+       "system": null,
+       "builder": null,
+       "args": null,
+       "outputs_added": [],
+       "outputs_removed": [],
+       "env": [
+        {
+         "key": "name",
+         "kind": "changed",
+         "category": "version",
+         "only_hashes": false,
+         "a": "glibc-2.38-27",
+         "b": "glibc-2.39-5",
+         "diff": {
+          "style": "tokens",
+          "ops": [
+           {
+            "op": "delete",
+            "text": "glibc-2.38-27"
+           },
+           {
+            "op": "insert",
+            "text": "glibc-2.39-5"
+           }
+          ],
+          "hunks": [],
+          "only_hashes": false,
+          "truncated": false
+         }
+        },
+        {
+         "key": "version",
+         "kind": "changed",
+         "category": "version",
+         "only_hashes": false,
+         "a": "2.38-27",
+         "b": "2.39-5",
+         "diff": {
+          "style": "tokens",
+          "ops": [
+           {
+            "op": "delete",
+            "text": "2.38-27"
+           },
+           {
+            "op": "insert",
+            "text": "2.39-5"
+           }
+          ],
+          "hunks": [],
+          "only_hashes": false,
+          "truncated": false
+         }
+        },
+        {
+         "key": "patches",
+         "kind": "changed",
+         "category": "source",
+         "only_hashes": false,
+         "a": "",
+         "b": "/nix/store/5whrjpc540icp22m8mbkhx8anw5awq7b-glibc-CVE-2024-2961.patch",
+         "diff": {
+          "style": "tokens",
+          "ops": [
+           {
+            "op": "insert",
+            "text": "/nix/store/5whrjpc540icp22m8mbkhx8anw5awq7b-glibc-CVE-2024-2961.patch"
+           }
+          ],
+          "hunks": [],
+          "only_hashes": false,
+          "truncated": false
+         }
+        },
+        {
+         "key": "src",
+         "kind": "changed",
+         "category": "source",
+         "only_hashes": false,
+         "a": "/nix/store/w2r3hcwsajw8fgxx875mag85nqahvr15-glibc-2.38-27.tar.xz",
+         "b": "/nix/store/jfgxm4213shxjbr0gkl3fajjnxan3qps-glibc-2.39-5.tar.xz",
+         "diff": {
+          "style": "tokens",
+          "ops": [
+           {
+            "op": "delete",
+            "text": "/nix/store/w2r3hcwsajw8fgxx875mag85nqahvr15-glibc-2.38-27.tar.xz"
+           },
+           {
+            "op": "insert",
+            "text": "/nix/store/jfgxm4213shxjbr0gkl3fajjnxan3qps-glibc-2.39-5.tar.xz"
+           }
+          ],
+          "hunks": [],
+          "only_hashes": false,
+          "truncated": false
+         }
+        },
+        {
+         "key": "dev",
+         "kind": "changed",
+         "category": "other",
+         "only_hashes": false,
+         "a": "/nix/store/pq3cj09xhkd2yhgjrlmg8dij8ksqbdm8-glibc-2.38-27-dev",
+         "b": "/nix/store/0wsxqjhvjslyvazvd6396x7nzpc3aw9f-glibc-2.39-5-dev",
+         "diff": {
+          "style": "tokens",
+          "ops": [
+           {
+            "op": "delete",
+            "text": "/nix/store/pq3cj09xhkd2yhgjrlmg8dij8ksqbdm8-glibc-2.38-27-dev"
+           },
+           {
+            "op": "insert",
+            "text": "/nix/store/0wsxqjhvjslyvazvd6396x7nzpc3aw9f-glibc-2.39-5-dev"
+           }
+          ],
+          "hunks": [],
+          "only_hashes": false,
+          "truncated": false
+         }
+        },
+        {
+         "key": "out",
+         "kind": "changed",
+         "category": "other",
+         "only_hashes": false,
+         "a": "/nix/store/0xs324rb4h8sim8aq62gz5jnphzpl6kj-glibc-2.38-27",
+         "b": "/nix/store/ihjpbrc2j6a1wm5ldqq2hb8wfijxpg8r-glibc-2.39-5",
+         "diff": {
+          "style": "tokens",
+          "ops": [
+           {
+            "op": "delete",
+            "text": "/nix/store/0xs324rb4h8sim8aq62gz5jnphzpl6kj-glibc-2.38-27"
+           },
+           {
+            "op": "insert",
+            "text": "/nix/store/ihjpbrc2j6a1wm5ldqq2hb8wfijxpg8r-glibc-2.39-5"
+           }
+          ],
+          "hunks": [],
+          "only_hashes": false,
+          "truncated": false
+         }
+        }
+       ],
+       "sources": [
+        {
+         "name": "glibc-2.38-27.tar.xz",
+         "kind": "removed",
+         "a": "/nix/store/w2r3hcwsajw8fgxx875mag85nqahvr15-glibc-2.38-27.tar.xz",
+         "b": null
+        },
+        {
+         "name": "glibc-2.39-5.tar.xz",
+         "kind": "added",
+         "a": null,
+         "b": "/nix/store/jfgxm4213shxjbr0gkl3fajjnxan3qps-glibc-2.39-5.tar.xz"
+        },
+        {
+         "name": "glibc-CVE-2024-2961.patch",
+         "kind": "added",
+         "a": null,
+         "b": "/nix/store/5whrjpc540icp22m8mbkhx8anw5awq7b-glibc-CVE-2024-2961.patch"
+        }
+       ],
+       "inputs": []
+      },
+      "shared": false
+     },
+     {
+      "pname": "libseccomp",
+      "kind": "added",
+      "a": null,
+      "b": {
+       "id": "fjrq0w3fszjpzln42hsalfgb3r5kns9s-libseccomp-2.5.5.drv",
+       "path": "/nix/store/fjrq0w3fszjpzln42hsalfgb3r5kns9s-libseccomp-2.5.5.drv",
+       "name": "libseccomp-2.5.5",
+       "pname": "libseccomp",
+       "version": "2.5.5"
+      },
+      "outputs_a": [],
+      "outputs_b": [
+       "out"
+      ],
+      "diff": null,
+      "shared": false
+     },
+     {
+      "pname": "gcc-wrapper",
+      "kind": "rebuilt",
+      "a": {
+       "id": "r17xmijzlj1za6hjnkgvjg54kl90a987-gcc-wrapper-13.2.0.drv",
+       "path": "/nix/store/r17xmijzlj1za6hjnkgvjg54kl90a987-gcc-wrapper-13.2.0.drv",
+       "name": "gcc-wrapper-13.2.0",
+       "pname": "gcc-wrapper",
+       "version": "13.2.0"
+      },
+      "b": {
+       "id": "3aqjwjdhb44wzqfw8df9a0dp8z97jv9f-gcc-wrapper-13.2.0.drv",
+       "path": "/nix/store/3aqjwjdhb44wzqfw8df9a0dp8z97jv9f-gcc-wrapper-13.2.0.drv",
+       "name": "gcc-wrapper-13.2.0",
+       "pname": "gcc-wrapper",
+       "version": "13.2.0"
+      },
+      "outputs_a": [
+       "out"
+      ],
+      "outputs_b": [
+       "out"
+      ],
+      "diff": {
+       "a": {
+        "id": "r17xmijzlj1za6hjnkgvjg54kl90a987-gcc-wrapper-13.2.0.drv",
+        "path": "/nix/store/r17xmijzlj1za6hjnkgvjg54kl90a987-gcc-wrapper-13.2.0.drv",
+        "name": "gcc-wrapper-13.2.0",
+        "pname": "gcc-wrapper",
+        "version": "13.2.0"
+       },
+       "b": {
+        "id": "3aqjwjdhb44wzqfw8df9a0dp8z97jv9f-gcc-wrapper-13.2.0.drv",
+        "path": "/nix/store/3aqjwjdhb44wzqfw8df9a0dp8z97jv9f-gcc-wrapper-13.2.0.drv",
+        "name": "gcc-wrapper-13.2.0",
+        "pname": "gcc-wrapper",
+        "version": "13.2.0"
+       },
+       "identical": false,
+       "system": null,
+       "builder": null,
+       "args": null,
+       "outputs_added": [],
+       "outputs_removed": [],
+       "env": [
+        {
+         "key": "out",
+         "kind": "changed",
+         "category": "other",
+         "only_hashes": true,
+         "a": "/nix/store/7pjxjvad16whf8q6wivkvid56p25zq4j-gcc-wrapper-13.2.0",
+         "b": "/nix/store/fz3d52gc2bq1q0102q4qh1d77xypakk1-gcc-wrapper-13.2.0",
+         "diff": {
+          "style": "tokens",
+          "ops": [
+           {
+            "op": "delete",
+            "text": "/nix/store/7pjxjvad16whf8q6wivkvid56p25zq4j-gcc-wrapper-13.2.0"
+           },
+           {
+            "op": "insert",
+            "text": "/nix/store/fz3d52gc2bq1q0102q4qh1d77xypakk1-gcc-wrapper-13.2.0"
+           }
+          ],
+          "hunks": [],
+          "only_hashes": true,
+          "truncated": false
+         }
+        }
+       ],
+       "sources": [],
+       "inputs": [
+        {
+         "pname": "glibc",
+         "kind": "upgraded",
+         "a": {
+          "id": "aapdxqkxb95avdh14gib351pr0ji9zxa-glibc-2.38-27.drv",
+          "path": "/nix/store/aapdxqkxb95avdh14gib351pr0ji9zxa-glibc-2.38-27.drv",
+          "name": "glibc-2.38-27",
+          "pname": "glibc",
+          "version": "2.38-27"
+         },
+         "b": {
+          "id": "px03rlkjdwhm8wzakmx2hwfx9ddgp18n-glibc-2.39-5.drv",
+          "path": "/nix/store/px03rlkjdwhm8wzakmx2hwfx9ddgp18n-glibc-2.39-5.drv",
+          "name": "glibc-2.39-5",
+          "pname": "glibc",
+          "version": "2.39-5"
+         },
+         "outputs_a": [
+          "out"
+         ],
+         "outputs_b": [
+          "out"
+         ],
+         "diff": null,
+         "shared": true
+        }
+       ]
+      },
+      "shared": false
+     },
+     {
+      "pname": "stdenv-linux",
+      "kind": "rebuilt",
+      "a": {
+       "id": "pbcl33ydj6ag1wdfv30fizpzg3xjndp0-stdenv-linux.drv",
+       "path": "/nix/store/pbcl33ydj6ag1wdfv30fizpzg3xjndp0-stdenv-linux.drv",
+       "name": "stdenv-linux",
+       "pname": "stdenv-linux",
+       "version": ""
+      },
+      "b": {
+       "id": "zi45w51rikbs6n54v6gqvf84xcp8ih3s-stdenv-linux.drv",
+       "path": "/nix/store/zi45w51rikbs6n54v6gqvf84xcp8ih3s-stdenv-linux.drv",
+       "name": "stdenv-linux",
+       "pname": "stdenv-linux",
+       "version": ""
+      },
+      "outputs_a": [
+       "out"
+      ],
+      "outputs_b": [
+       "out"
+      ],
+      "diff": {
+       "a": {
+        "id": "pbcl33ydj6ag1wdfv30fizpzg3xjndp0-stdenv-linux.drv",
+        "path": "/nix/store/pbcl33ydj6ag1wdfv30fizpzg3xjndp0-stdenv-linux.drv",
+        "name": "stdenv-linux",
+        "pname": "stdenv-linux",
+        "version": ""
+       },
+       "b": {
+        "id": "zi45w51rikbs6n54v6gqvf84xcp8ih3s-stdenv-linux.drv",
+        "path": "/nix/store/zi45w51rikbs6n54v6gqvf84xcp8ih3s-stdenv-linux.drv",
+        "name": "stdenv-linux",
+        "pname": "stdenv-linux",
+        "version": ""
+       },
+       "identical": false,
+       "system": null,
+       "builder": null,
+       "args": null,
+       "outputs_added": [],
+       "outputs_removed": [],
+       "env": [
+        {
+         "key": "out",
+         "kind": "changed",
+         "category": "other",
+         "only_hashes": true,
+         "a": "/nix/store/zjh3b5gvi7rdpf7zfai9yg1rzizb4prw-stdenv-linux",
+         "b": "/nix/store/nn2vh4chlicbp9dbk6d8js8blxybh6xf-stdenv-linux",
+         "diff": {
+          "style": "tokens",
+          "ops": [
+           {
+            "op": "delete",
+            "text": "/nix/store/zjh3b5gvi7rdpf7zfai9yg1rzizb4prw-stdenv-linux"
+           },
+           {
+            "op": "insert",
+            "text": "/nix/store/nn2vh4chlicbp9dbk6d8js8blxybh6xf-stdenv-linux"
+           }
+          ],
+          "hunks": [],
+          "only_hashes": true,
+          "truncated": false
+         }
+        }
+       ],
+       "sources": [],
+       "inputs": [
+        {
+         "pname": "gcc-wrapper",
+         "kind": "rebuilt",
+         "a": {
+          "id": "r17xmijzlj1za6hjnkgvjg54kl90a987-gcc-wrapper-13.2.0.drv",
+          "path": "/nix/store/r17xmijzlj1za6hjnkgvjg54kl90a987-gcc-wrapper-13.2.0.drv",
+          "name": "gcc-wrapper-13.2.0",
+          "pname": "gcc-wrapper",
+          "version": "13.2.0"
+         },
+         "b": {
+          "id": "3aqjwjdhb44wzqfw8df9a0dp8z97jv9f-gcc-wrapper-13.2.0.drv",
+          "path": "/nix/store/3aqjwjdhb44wzqfw8df9a0dp8z97jv9f-gcc-wrapper-13.2.0.drv",
+          "name": "gcc-wrapper-13.2.0",
+          "pname": "gcc-wrapper",
+          "version": "13.2.0"
+         },
+         "outputs_a": [
+          "out"
+         ],
+         "outputs_b": [
+          "out"
+         ],
+         "diff": null,
+         "shared": true
+        }
+       ]
+      },
+      "shared": false
+     }
+    ]
+   },
+   "summary": {
+    "compared": 4,
+    "upgraded": [
+     {
+      "pname": "glibc",
+      "from": "2.38-27",
+      "to": "2.39-5"
+     }
+    ],
+    "downgraded": [],
+    "added": [
+     "libseccomp-2.5.5"
+    ],
+    "removed": [],
+    "rebuilt": 2,
+    "flags": [
+     {
+      "derivation": "hello-2.12.1",
+      "key": "CFLAGS"
+     },
+     {
+      "derivation": "hello-2.12.1",
+      "key": "configureFlags"
+     }
+    ],
+    "env_changed": 9,
+    "sources_changed": 4,
+    "stopped_early": false
+   },
+   "warnings": []
+  }
+ },
+ "diff_closures": {
+  "request": "POST /api/diff/closures",
+  "body": {
+   "a": {
+    "path": "sample:hello"
+   },
+   "b": {
+    "path": "sample:python"
+   }
+  },
+  "status": 200,
+  "response": {
+   "changes": [
+    {
+     "pname": "python3",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "3.12.1"
+     ],
+     "size_a": 0,
+     "size_b": 104612880,
+     "delta": 104612880
+    },
+    {
+     "pname": "openssl",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "3.0.12"
+     ],
+     "size_a": 0,
+     "size_b": 6398192,
+     "delta": 6398192
+    },
+    {
+     "pname": "sqlite",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "3.43.2"
+     ],
+     "size_a": 0,
+     "size_b": 2106320,
+     "delta": 2106320
+    },
+    {
+     "pname": "bash",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "5.2p15"
+     ],
+     "size_a": 0,
+     "size_b": 1593368,
+     "delta": 1593368
+    },
+    {
+     "pname": "xz",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "5.4.4"
+     ],
+     "size_a": 0,
+     "size_b": 1258480,
+     "delta": 1258480
+    },
+    {
+     "pname": "ncurses",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "6.4"
+     ],
+     "size_a": 0,
+     "size_b": 1065648,
+     "delta": 1065648
+    },
+    {
+     "pname": "tzdata",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "2023c"
+     ],
+     "size_a": 0,
+     "size_b": 864168,
+     "delta": 864168
+    },
+    {
+     "pname": "readline",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "8.2p1"
+     ],
+     "size_a": 0,
+     "size_b": 453240,
+     "delta": 453240
+    },
+    {
+     "pname": "expat",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "2.5.0"
+     ],
+     "size_a": 0,
+     "size_b": 410432,
+     "delta": 410432
+    },
+    {
+     "pname": "gdbm",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "1.23"
+     ],
+     "size_a": 0,
+     "size_b": 366264,
+     "delta": 366264
+    },
+    {
+     "pname": "mpdecimal",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "2.5.1"
+     ],
+     "size_a": 0,
+     "size_b": 312952,
+     "delta": 312952
+    },
+    {
+     "pname": "libxcrypt",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "4.4.36"
+     ],
+     "size_a": 0,
+     "size_b": 293016,
+     "delta": 293016
+    },
+    {
+     "pname": "hello",
+     "kind": "removed",
+     "a_versions": [
+      "2.12.1"
+     ],
+     "b_versions": [],
+     "size_a": 226552,
+     "size_b": 0,
+     "delta": -226552
+    },
+    {
+     "pname": "bzip2",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "1.0.8"
+     ],
+     "size_a": 0,
+     "size_b": 166328,
+     "delta": 166328
+    },
+    {
+     "pname": "libffi",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "3.4.4"
+     ],
+     "size_a": 0,
+     "size_b": 153200,
+     "delta": 153200
+    },
+    {
+     "pname": "zlib",
+     "kind": "added",
+     "a_versions": [],
+     "b_versions": [
+      "1.3"
+     ],
+     "size_a": 0,
+     "size_b": 123736,
+     "delta": 123736
+    }
+   ],
+   "counts": {
+    "added": 15,
+    "removed": 1,
+    "changed": 0,
+    "rebuilt": 0,
+    "unchanged": 4
+   },
+   "paths_a": 5,
+   "paths_b": 19,
+   "size_a": 33533840,
+   "size_b": 153485512,
+   "delta": 119951672,
+   "warnings": []
+  }
+ },
+ "terminal_open": {
+  "request": "POST /api/terminal/sessions",
+  "status": 201,
+  "response": {
+   "id": "f2a05c9731aea008",
+   "user": "demo",
+   "hostname": "nixos",
+   "cwd": "/home/demo",
+   "prompt": "[demo@nixos:~]$ ",
+   "mode": "shell",
+   "shell_depth": 0,
+   "commands": 0,
+   "created_at": 1798057399.5669696,
+   "last_used_at": 1798057399.5669696
+  }
+ },
+ "terminal_exec_0": {
+  "request": "POST /api/terminal/sessions/126d9ea15921bdd7/exec",
+  "body": {
+   "line": "help"
+  },
+  "status": 200,
+  "response": {
+   "line": "help",
+   "stdout": "This is a simulated NixOS terminal: nothing here runs on a real machine.\n\nshell: cat cd echo env exit export false help history hostname ls mkdir printenv pwd readlink rm sudo touch true uname unset which whoami\ntext: grep head sort tail wc\nnix: nix nix-build nix-env nix-instantiate nix-shell\nnixos: nixos-rebuild nixos-version systemctl\n\nType 'help <command>' for details. Pipes, redirection, $VAR and $(...) work.\n",
+   "stderr": "",
+   "exit_code": 0,
+   "ok": true,
+   "prompt": "[demo@nixos:~]$ ",
+   "cwd": "/home/demo",
+   "duration_ms": 0.31,
+   "truncated": false,
+   "ended": false
+  }
+ },
+ "terminal_exec_1": {
+  "request": "POST /api/terminal/sessions/126d9ea15921bdd7/exec",
+  "body": {
+   "line": "nix-env -iA nixos.hello && hello"
+  },
+  "status": 200,
+  "response": {
+   "line": "nix-env -iA nixos.hello && hello",
+   "stdout": "Hello, world!\n",
+   "stderr": "installing 'hello-2.12.1'\nthis path will be fetched (0.05 MiB download, 0.22 MiB unpacked):\n  /nix/store/pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1\ncopying path '/nix/store/pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1' from 'https://cache.nixos.org'...\nbuilding '/nix/store/mdxjjvdp9w7hd5p91ql8ibz4k6a9m829-user-environment.drv'...\n",
+   "exit_code": 0,
+   "ok": true,
+   "prompt": "[demo@nixos:~]$ ",
+   "cwd": "/home/demo",
+   "duration_ms": 0.499,
+   "truncated": false,
+   "ended": false
+  }
+ },
+ "terminal_exec_2": {
+  "request": "POST /api/terminal/sessions/126d9ea15921bdd7/exec",
+  "body": {
+   "line": "nix-shell -p cowsay"
+  },
+  "status": 200,
+  "response": {
+   "line": "nix-shell -p cowsay",
+   "stdout": "",
+   "stderr": "this path will be fetched (0.01 MiB download, 0.06 MiB unpacked):\n  /nix/store/vy618azsk6g8miy681nljb6xaaxly5ba-cowsay-3.7.0\ncopying path '/nix/store/vy618azsk6g8miy681nljb6xaaxly5ba-cowsay-3.7.0' from 'https://cache.nixos.org'...\n",
+   "exit_code": 0,
+   "ok": true,
+   "prompt": "[nix-shell:~]$ ",
+   "cwd": "/home/demo",
+   "duration_ms": 0.525,
+   "truncated": false,
+   "ended": false
+  }
+ },
+ "terminal_exec_3": {
+  "request": "POST /api/terminal/sessions/126d9ea15921bdd7/exec",
+  "body": {
+   "line": "cowsay moo"
+  },
+  "status": 200,
+  "response": {
+   "line": "cowsay moo",
+   "stdout": " _____\n< moo >\n -----\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||\n",
+   "stderr": "",
+   "exit_code": 0,
+   "ok": true,
+   "prompt": "[nix-shell:~]$ ",
+   "cwd": "/home/demo",
+   "duration_ms": 0.13,
+   "truncated": false,
+   "ended": false
+  }
+ },
+ "terminal_exec_4": {
+  "request": "POST /api/terminal/sessions/126d9ea15921bdd7/exec",
+  "body": {
+   "line": "exit"
+  },
+  "status": 200,
+  "response": {
+   "line": "exit",
+   "stdout": "",
+   "stderr": "exit\n",
+   "exit_code": 0,
+   "ok": true,
+   "prompt": "[demo@nixos:~]$ ",
+   "cwd": "/home/demo",
+   "duration_ms": 0.082,
+   "truncated": false,
+   "ended": false
+  }
+ },
+ "terminal_exec_5": {
+  "request": "POST /api/terminal/sessions/126d9ea15921bdd7/exec",
+  "body": {
+   "line": "nope"
+  },
+  "status": 200,
+  "response": {
+   "line": "nope",
+   "stdout": "",
+   "stderr": "bash: nope: command not found\n",
+   "exit_code": 127,
+   "ok": false,
+   "prompt": "[demo@nixos:~]$ ",
+   "cwd": "/home/demo",
+   "duration_ms": 0.08,
+   "truncated": false,
+   "ended": false
+  }
+ },
+ "terminal_session": {
+  "request": "GET /api/terminal/sessions/126d9ea15921bdd7",
+  "status": 200,
+  "response": {
+   "id": "126d9ea15921bdd7",
+   "user": "demo",
+   "hostname": "nixos",
+   "cwd": "/home/demo",
+   "prompt": "[demo@nixos:~]$ ",
+   "mode": "shell",
+   "shell_depth": 0,
+   "commands": 6,
+   "created_at": 1798038269.5134344,
+   "last_used_at": 1798038269.5288367
+  }
+ },
+ "terminal_history": {
+  "request": "GET /api/terminal/sessions/126d9ea15921bdd7/history",
+  "status": 200,
+  "response": [
+   {
+    "number": 1,
+    "line": "help",
+    "exit_code": 0
+   },
+   {
+    "number": 2,
+    "line": "nix-env -iA nixos.hello && hello",
+    "exit_code": 0
+   },
+   {
+    "number": 3,
+    "line": "nix-shell -p cowsay",
+    "exit_code": 0
+   },
+   {
+    "number": 4,
+    "line": "cowsay moo",
+    "exit_code": 0
+   },
+   {
+    "number": 5,
+    "line": "exit",
+    "exit_code": 0
+   },
+   {
+    "number": 6,
+    "line": "nope",
+    "exit_code": 127
+   }
+  ]
+ },
+ "terminal_commands": {
+  "request": "GET /api/terminal/commands",
+  "status": 200,
+  "response": [
+   {
+    "name": "echo",
+    "group": "shell",
+    "summary": "print the arguments",
+    "usage": "echo [-n] [text...]"
+   },
+   {
+    "name": "pwd",
+    "group": "shell",
+    "summary": "print the current directory",
+    "usage": "pwd"
+   },
+   {
+    "name": "cd",
+    "group": "shell",
+    "summary": "change directory",
+    "usage": "cd [directory]"
+   },
+   {
+    "name": "ls",
+    "group": "shell",
+    "summary": "list files",
+    "usage": "ls [-a] [-l] [path...]"
+   },
+   {
+    "name": "cat",
+    "group": "shell",
+    "summary": "print files",
+    "usage": "cat [file...]"
+   },
+   {
+    "name": "mkdir",
+    "group": "shell",
+    "summary": "make directories",
+    "usage": "mkdir [-p] directory..."
+   },
+   {
+    "name": "touch",
+    "group": "shell",
+    "summary": "create empty files",
+    "usage": "touch file..."
+   },
+   {
+    "name": "rm",
+    "group": "shell",
+    "summary": "remove files",
+    "usage": "rm [-r] [-f] path..."
+   },
+   {
+    "name": "readlink",
+    "group": "shell",
+    "summary": "print where a symbolic link points",
+    "usage": "readlink [-f] path"
+   },
+   {
+    "name": "whoami",
+    "group": "shell",
+    "summary": "print the user name",
+    "usage": "whoami"
+   },
+   {
+    "name": "hostname",
+    "group": "shell",
+    "summary": "print the host name",
+    "usage": "hostname"
+   },
+   {
+    "name": "uname",
+    "group": "shell",
+    "summary": "print system information",
+    "usage": "uname [-a] [-s] [-r] [-n] [-m]"
+   },
+   {
+    "name": "env",
+    "group": "shell",
+    "summary": "print the environment",
+    "usage": "env"
+   },
+   {
+    "name": "printenv",
+    "group": "shell",
+    "summary": "print environment variables",
+    "usage": "printenv [name...]"
+   },
+   {
+    "name": "export",
+    "group": "shell",
+    "summary": "set shell variables",
+    "usage": "export [NAME=value...]"
+   },
+   {
+    "name": "unset",
+    "group": "shell",
+    "summary": "remove shell variables",
+    "usage": "unset NAME..."
+   },
+   {
+    "name": "which",
+    "group": "shell",
+    "summary": "show where a command comes from",
+    "usage": "which command..."
+   },
+   {
+    "name": "history",
+    "group": "shell",
+    "summary": "show the commands of this session",
+    "usage": "history"
+   },
+   {
+    "name": "exit",
+    "group": "shell",
+    "summary": "leave the current shell (or end the session)",
+    "usage": "exit"
+   },
+   {
+    "name": "sudo",
+    "group": "shell",
+    "summary": "run a command as root",
+    "usage": "sudo command [arguments...]"
+   },
+   {
+    "name": "true",
+    "group": "shell",
+    "summary": "do nothing, successfully",
+    "usage": "true"
+   },
+   {
+    "name": "false",
+    "group": "shell",
+    "summary": "do nothing, unsuccessfully",
+    "usage": "false"
+   },
+   {
+    "name": "help",
+    "group": "shell",
+    "summary": "list commands, or explain one",
+    "usage": "help [command]"
+   },
+   {
+    "name": "grep",
+    "group": "text",
+    "summary": "print the lines that contain some text (not a regular expression)",
+    "usage": "grep [-i] [-v] [-c] [-n] text [file...]"
+   },
+   {
+    "name": "wc",
+    "group": "text",
+    "summary": "count lines, words and bytes",
+    "usage": "wc [-l] [-w] [-c] [file...]"
+   },
+   {
+    "name": "head",
+    "group": "text",
+    "summary": "print the first lines",
+    "usage": "head [-n N] [file...]"
+   },
+   {
+    "name": "tail",
+    "group": "text",
+    "summary": "print the last lines",
+    "usage": "tail [-n N] [file...]"
+   },
+   {
+    "name": "sort",
+    "group": "text",
+    "summary": "sort lines",
+    "usage": "sort [-r] [-u] [-n] [file...]"
+   },
+   {
+    "name": "nix-env",
+    "group": "nix",
+    "summary": "install, remove and list the packages of your profile",
+    "usage": "nix-env [-q [-a] [-P] [pattern...]] [-iA nixos.name...] [-i name...] [-e name...] [--list-generations] [--rollback] [-G n]"
+   },
+   {
+    "name": "nix-shell",
+    "group": "nix",
+    "summary": "start a shell with packages on the PATH (until `exit`)",
+    "usage": "nix-shell -p package... [--run 'command']"
+   },
+   {
+    "name": "nix-build",
+    "group": "nix",
+    "summary": "build a package and link the result here",
+    "usage": "nix-build '<nixpkgs>' -A name [-o link] [--no-out-link]"
+   },
+   {
+    "name": "nix-instantiate",
+    "group": "nix",
+    "summary": "evaluate an expression, or write its derivation",
+    "usage": "nix-instantiate [--eval] [--json] (-E expression | file.nix)"
+   },
+   {
+    "name": "nix",
+    "group": "nix",
+    "summary": "the Nix command line: search, run, shell, path-info, why-depends, build, eval, repl",
+    "usage": "nix <command> [options]   (run `nix` alone to list the commands)"
+   },
+   {
+    "name": "nixos-version",
+    "group": "nixos",
+    "summary": "print the NixOS version",
+    "usage": "nixos-version"
+   },
+   {
+    "name": "nixos-rebuild",
+    "group": "nixos",
+    "summary": "build and activate /etc/nixos/configuration.nix (needs sudo)",
+    "usage": "sudo nixos-rebuild switch|test|boot|build|dry-build [--rollback] | nixos-rebuild list-generations"
+   },
+   {
+    "name": "systemctl",
+    "group": "nixos",
+    "summary": "show the state of a service",
+    "usage": "systemctl status|is-active <unit>"
+   }
+  ]
+ },
+ "terminal_status": {
+  "request": "GET /api/terminal/status",
+  "status": 200,
+  "response": {
+   "sessions": 1,
+   "max_sessions": 8,
+   "commands": 36,
+   "packages": 30,
+   "eval_available": true
+  }
+ },
+ "auth_demo": {
+  "request": "POST /api/auth/demo",
+  "status": 201,
+  "response": {
+   "user": {
+    "id": "demo-e58744292738d0ee",
+    "kind": "demo",
+    "provider": "demo",
+    "name": "Demo contributor",
+    "email": null,
+    "avatar_url": null,
+    "created_at": 1798057399.1883814,
+    "expires_at": 1798143799.1883814
+   },
+   "expires_at": 1798143799.1883814
+  }
+ },
+ "auth_me_demo": {
+  "request": "GET /api/auth/me",
+  "status": 200,
+  "response": {
+   "user": {
+    "id": "demo-e58744292738d0ee",
+    "kind": "demo",
+    "provider": "demo",
+    "name": "Demo contributor",
+    "email": null,
+    "avatar_url": null,
+    "created_at": 1798057399.1883814,
+    "expires_at": 1798143799.1883814
+   },
+   "session": {
+    "id": "c63ef997a699b7cd",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/146.0",
+    "created_at": 1798057399.1883814,
+    "last_seen_at": 1798057399.1883814,
+    "expires_at": 1798143799.1883814,
+    "current": true
+   },
+   "mode": "required",
+   "token": null
+  }
+ },
+ "auth_sessions": {
+  "request": "GET /api/auth/sessions",
+  "status": 200,
+  "response": [
+   {
+    "id": "58f8b5c73984388c",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/146.0",
+    "created_at": 1798038269.5379963,
+    "last_seen_at": 1798038269.5379963,
+    "expires_at": 1798124669.5379963,
+    "current": true
+   }
+  ]
+ },
+ "auth_tokens_demo": {
+  "request": "GET /api/auth/tokens",
+  "status": 200,
+  "response": []
+ },
+ "auth_erase": {
+  "request": "DELETE /api/auth/me",
+  "status": 200,
+  "response": {
+   "erased": {
+    "notebooks": 0,
+    "terminal": 0
+   }
+  }
+ },
+ "err_401": {
+  "request": "GET /api/auth/me",
+  "status": 401,
+  "headers": {
+   "www-authenticate": "Bearer"
+  },
+  "response": {
+   "detail": "sign in to continue"
+  }
+ },
+ "auth_providers_required": {
+  "request": "GET /api/auth/providers",
+  "status": 200,
+  "response": {
+   "mode": "required",
+   "providers": [
+    {
+     "id": "github",
+     "label": "GitHub",
+     "login_url": "http://localhost:3000/api/auth/login/github"
+    }
+   ],
+   "demo": {
+    "enabled": true,
+    "ttl": 86400.0,
+    "needs_password": false
+   }
+  }
+ },
+ "notebook_create_demo": {
+  "request": "POST /api/notebooks",
+  "body": {
+   "title": "Conflict demo",
+   "cells": [
+    {
+     "kind": "nix",
+     "source": "1"
+    }
+   ]
+  },
+  "status": 201,
+  "response": {
+   "id": "93529dd3f742f83b",
+   "title": "Conflict demo",
+   "tags": [],
+   "metadata": {},
+   "revision": 1,
+   "created_at": 1798057399.2277322,
+   "updated_at": 1798057399.2277322,
+   "cells": [
+    {
+     "id": "6fcc115359b6",
+     "kind": "nix",
+     "source": "1",
+     "mode": "eval",
+     "json_output": false,
+     "execution_count": null,
+     "outputs": [],
+     "last_run": null,
+     "metadata": {}
+    }
+   ]
+  }
+ },
+ "err_409_stale_revision": {
+  "request": "PATCH /api/notebooks/93529dd3f742f83b",
+  "body": {
+   "title": "Mine",
+   "revision": 1
+  },
+  "status": 409,
+  "headers": {
+   "x-current-revision": "2"
+  },
+  "response": {
+   "detail": "the notebook is at revision 2, not 1: someone else changed it"
+  }
+ },
+ "err_404": {
+  "request": "GET /api/notebooks/does-not-exist",
+  "status": 404,
+  "response": {
+   "detail": "no notebook 'does-not-exist'"
+  }
+ },
+ "err_403_demo_bash": {
+  "request": "POST /api/run",
+  "body": {
+   "code": "echo hi",
+   "kind": "bash"
+  },
+  "status": 403,
+  "response": {
+   "detail": "bash cells are for signed-in accounts, not demo accounts"
+  }
+ },
+ "notebook_export_nix": {
+  "request": "GET /api/notebooks/93529dd3f742f83b/export?format=nix",
+  "status": 200,
+  "headers": {
+   "content-disposition": "attachment; filename=\"Renamed.nix\"; filename*=UTF-8''Renamed.nix"
+  },
+  "response": "# title: Renamed\n\n# %% nix\n1\n"
+ },
+ "err_429_rate_limit": {
+  "request": "POST /api/run",
+  "body": {
+   "code": "1"
+  },
+  "status": 429,
+  "headers": {
+   "ratelimit-limit": "10",
+   "ratelimit-remaining": "0",
+   "ratelimit-reset": "100",
+   "retry-after": "10"
+  },
+  "response": {
+   "detail": "too many requests (run.demo): try again in 10s"
+  }
+ },
+ "terminal_repl_enter": {
+  "request": "POST /api/terminal/sessions/f2a05c9731aea008/exec",
+  "body": {
+   "line": "nix repl"
+  },
+  "status": 200,
+  "response": {
+   "line": "nix repl",
+   "stdout": "Welcome to Nix 2.18.1. Type :? for help.\n\n",
+   "stderr": "",
+   "exit_code": 0,
+   "ok": true,
+   "prompt": "nix-repl> ",
+   "cwd": "/home/demo",
+   "duration_ms": 0.662,
+   "truncated": false,
+   "ended": false
+  }
+ },
+ "catalog_entries": {
+  "hashing": {
+   "id": "hashing",
+   "title": "Hashes",
+   "summary": "The hash function behind store paths, one call away.",
+   "level": "beginner",
+   "needs": "pure",
+   "tags": [
+    "hashes",
+    "builtins"
+   ],
+   "cell_count": 3,
+   "runnable_count": 2,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# Hashes\n\nThe 32 characters at the start of a store path are a hash. `builtins.hashString`\ngives you the same kind of function for any text, in hexadecimal.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "builtins.hashString \"sha256\" \"hello\"",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "\"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824\"\n"
+    },
+    {
+     "kind": "nix",
+     "source": "builtins.hashString \"md5\" \"\"",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "\"d41d8cd98f00b204e9800998ecf8427e\"\n"
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "names-and-versions",
+    "fixed-output"
+   ]
+  },
+  "names-and-versions": {
+   "id": "names-and-versions",
+   "title": "Names and versions",
+   "summary": "How Nix splits a package name and decides which version is newer.",
+   "level": "beginner",
+   "needs": "pure",
+   "tags": [
+    "versions",
+    "builtins",
+    "diff"
+   ],
+   "cell_count": 5,
+   "runnable_count": 4,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# Names and versions\n\nA store path ends in `<name>-<version>`. Nix finds the version at the first dash that\nis followed by a digit, and compares versions piece by piece, comparing numbers as\nnumbers. The closure and diff views use exactly these rules to say \"upgraded\" or\n\"downgraded\".",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "builtins.parseDrvName \"hello-2.12.1\"",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "{ name = \"hello\"; version = \"2.12.1\"; }\n"
+    },
+    {
+     "kind": "nix",
+     "source": "builtins.compareVersions \"2.38-27\" \"2.39-5\"",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "-1\n"
+    },
+    {
+     "kind": "nix",
+     "source": "builtins.compareVersions \"1.9\" \"1.10\"",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "-1\n"
+    },
+    {
+     "kind": "nix",
+     "source": "builtins.compareVersions \"1.0pre\" \"1.0\"",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "-1\n"
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "hashing"
+   ]
+  },
+  "run-command": {
+   "id": "run-command",
+   "title": "runCommand: a derivation from a script",
+   "summary": "The quickest way to turn a shell snippet into a store path with nixpkgs.",
+   "level": "beginner",
+   "needs": "nixpkgs",
+   "tags": [
+    "derivation",
+    "nixpkgs"
+   ],
+   "cell_count": 2,
+   "runnable_count": 1,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# runCommand\n\n`pkgs.runCommand name attrs script` is `derivation` with the builder, the system and\na standard environment already chosen. It needs `<nixpkgs>` on the Nix search path.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "let\n  pkgs = import <nixpkgs> { };\nin\npkgs.runCommand \"hello-file\" { } ''\n  echo hello > $out\n''",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "mini-mkderivation",
+    "stdenv-mkderivation"
+   ]
+  },
+  "first-derivation": {
+   "id": "first-derivation",
+   "title": "The smallest derivation",
+   "summary": "Write a build recipe by hand and see where Nix puts it.",
+   "level": "beginner",
+   "needs": "pure",
+   "tags": [
+    "derivation",
+    "basics"
+   ],
+   "cell_count": 4,
+   "runnable_count": 2,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# The smallest derivation\n\nA **derivation** is a build recipe: a program to run (the *builder*), its arguments\nand the system it runs on. Evaluating one runs nothing. Nix writes the recipe, a\n`.drv` file, into the store and tells you where it is.\n\nThree attributes are required: `name`, `system` and `builder`.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "derivation {\n  name = \"hello-text\";\n  system = builtins.currentSystem;\n  builder = \"/bin/sh\";\n  args = [ \"-c\" \"echo hello > $out\" ];\n}",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "markdown",
+     "source": "The output is the path of the `.drv` file. Change anything in the recipe, even one\nletter of the name, and the path changes: a store path is a hash of the recipe.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "let\n  drv = derivation {\n    name = \"hello-text\";\n    system = builtins.currentSystem;\n    builder = \"/bin/sh\";\n    args = [ \"-c\" \"echo hello > $out\" ];\n  };\nin\ndrv.name",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "\"hello-text\"\n"
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "derivation-value",
+    "build-dependencies"
+   ]
+  },
+  "derivation-value": {
+   "id": "derivation-value",
+   "title": "What a derivation value contains",
+   "summary": "A derivation is an ordinary attribute set with a few extra attributes.",
+   "level": "beginner",
+   "needs": "pure",
+   "tags": [
+    "derivation",
+    "basics",
+    "builtins"
+   ],
+   "cell_count": 2,
+   "runnable_count": 1,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# A derivation is a value\n\n`derivation { ... }` returns an attribute set: everything you passed in, plus\n`type`, `outputName`, `drvPath`, `outPath` and a few more. Nix is lazy, so reading\n`type` or `outputName` does not need the recipe to be written anywhere.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "let\n  drv = derivation {\n    name = \"hello-text\";\n    system = builtins.currentSystem;\n    builder = \"/bin/sh\";\n    args = [ \"-c\" \"echo hello > $out\" ];\n  };\nin\n{\n  type = drv.type;\n  output = drv.outputName;\n  hasOutPath = builtins.hasAttr \"outPath\" drv;\n}",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "{ hasOutPath = true; output = \"out\"; type = \"derivation\"; }\n"
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "first-derivation",
+    "multiple-outputs"
+   ]
+  },
+  "dev-shell": {
+   "id": "dev-shell",
+   "title": "A development shell",
+   "summary": "Describe the tools a project needs; `nix-shell` puts them on your PATH.",
+   "level": "intermediate",
+   "needs": "nixpkgs",
+   "tags": [
+    "shell",
+    "nixpkgs"
+   ],
+   "cell_count": 2,
+   "runnable_count": 1,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# A development shell\n\n`mkShell` makes a derivation whose only job is to describe an environment. Entering\nit with `nix-shell` puts `hello` and `cowsay` on your PATH without installing them.\nTry it in the terminal: `nix-shell -p hello cowsay`.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "let\n  pkgs = import <nixpkgs> { };\nin\npkgs.mkShell {\n  packages = [\n    pkgs.hello\n    pkgs.cowsay\n  ];\n}",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "stdenv-mkderivation"
+   ]
+  },
+  "build-dependencies": {
+   "id": "build-dependencies",
+   "title": "Dependencies come from interpolation",
+   "summary": "Mention one derivation inside another and Nix records a dependency.",
+   "level": "intermediate",
+   "needs": "pure",
+   "tags": [
+    "derivation",
+    "dependencies"
+   ],
+   "cell_count": 4,
+   "runnable_count": 2,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# Dependencies by interpolation\n\nWhen `\"${a}\"` puts the output path of `a` into a string, Nix remembers where the\ntext came from (its *string context*). A derivation whose arguments carry that text\ndepends on `a`, so `a` is built first.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "let\n  a = derivation {\n    name = \"a\";\n    system = builtins.currentSystem;\n    builder = \"/bin/sh\";\n    args = [ \"-c\" \"echo a > $out\" ];\n  };\nin\nderivation {\n  name = \"b\";\n  system = builtins.currentSystem;\n  builder = \"/bin/sh\";\n  args = [ \"-c\" \"cat ${a} > $out\" ];\n}",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "markdown",
+     "source": "The context of the interpolated text names exactly one derivation:",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "let\n  a = derivation {\n    name = \"a\";\n    system = builtins.currentSystem;\n    builder = \"/bin/sh\";\n    args = [ \"-c\" \"echo a > $out\" ];\n  };\nin\nbuiltins.length (builtins.attrNames (builtins.getContext \"${a}\"))",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "1\n"
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "first-derivation",
+    "multiple-outputs"
+   ]
+  },
+  "fixed-output": {
+   "id": "fixed-output",
+   "title": "Fixed-output derivations",
+   "summary": "Declare the hash of the result up front, as downloads do.",
+   "level": "intermediate",
+   "needs": "pure",
+   "tags": [
+    "derivation",
+    "hashes",
+    "fixed-output"
+   ],
+   "cell_count": 2,
+   "runnable_count": 1,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# Fixed-output derivations\n\nFetching a file from the network is not reproducible by itself, so Nix lets a\nderivation promise the hash of what it produces. The store path then depends on that\npromise, not on the recipe. This one promises the SHA-256 of an empty file, which is\nwhat `: > $out` writes.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "derivation {\n  name = \"empty-file\";\n  system = builtins.currentSystem;\n  builder = \"/bin/sh\";\n  args = [ \"-c\" \": > $out\" ];\n  outputHashMode = \"flat\";\n  outputHashAlgo = \"sha256\";\n  outputHash = \"sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=\";\n}",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "hashing"
+   ]
+  },
+  "multiple-outputs": {
+   "id": "multiple-outputs",
+   "title": "Several outputs",
+   "summary": "One recipe, several store paths: a binary and its documentation.",
+   "level": "intermediate",
+   "needs": "pure",
+   "tags": [
+    "derivation",
+    "outputs"
+   ],
+   "cell_count": 3,
+   "runnable_count": 2,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# Several outputs\n\n`outputs = [ \"out\" \"doc\" ]` makes the builder receive one environment variable per\noutput (`$out`, `$doc`). Each becomes its own store path, so a package can ship its\nmanual without forcing everyone who uses it to download the manual.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "derivation {\n  name = \"split\";\n  system = builtins.currentSystem;\n  builder = \"/bin/sh\";\n  outputs = [ \"out\" \"doc\" ];\n  args = [ \"-c\" \"echo bin > $out; echo manual > $doc\" ];\n}",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "let\n  drv = derivation {\n    name = \"split\";\n    system = builtins.currentSystem;\n    builder = \"/bin/sh\";\n    outputs = [ \"out\" \"doc\" ];\n    args = [ \"-c\" \"echo bin > $out; echo manual > $doc\" ];\n  };\nin\nbuiltins.length drv.outputs",
+     "mode": "eval",
+     "json_output": false,
+     "expected": "2\n"
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "derivation-value",
+    "build-dependencies"
+   ]
+  },
+  "stdenv-mkderivation": {
+   "id": "stdenv-mkderivation",
+   "title": "stdenv.mkDerivation",
+   "summary": "The standard way to package software, reduced to an install phase.",
+   "level": "intermediate",
+   "needs": "nixpkgs",
+   "tags": [
+    "derivation",
+    "nixpkgs",
+    "stdenv"
+   ],
+   "cell_count": 2,
+   "runnable_count": 1,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# stdenv.mkDerivation\n\nPackages in nixpkgs are `stdenv.mkDerivation` calls. The standard environment runs\nnamed *phases* in order (unpack, patch, configure, build, install...). Here nothing\nneeds unpacking or building, so only the install phase is written.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "let\n  pkgs = import <nixpkgs> { };\nin\npkgs.stdenv.mkDerivation {\n  pname = \"hello-script\";\n  version = \"0.1.0\";\n  dontUnpack = true;\n  installPhase = ''\n    mkdir -p $out/bin\n    echo 'echo hello from stdenv' > $out/bin/hello-script\n    chmod +x $out/bin/hello-script\n  '';\n}",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "mini-mkderivation",
+    "dev-shell"
+   ]
+  },
+  "why-builds-differ": {
+   "id": "why-builds-differ",
+   "title": "Why do two builds differ?",
+   "summary": "A changed compiler flag gives a different recipe, and a different store path.",
+   "level": "intermediate",
+   "needs": "pure",
+   "tags": [
+    "derivation",
+    "diff"
+   ],
+   "cell_count": 3,
+   "runnable_count": 2,
+   "has_closure": false,
+   "has_diff": true,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# Why do two builds differ?\n\nEvery attribute of a derivation that is not special becomes an environment variable\nof the builder. Add a flag to `CFLAGS` and you have a different recipe. Run both\ncells and compare the two paths, then open the diff view to see *what* changed.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "derivation {\n  name = \"app\";\n  system = builtins.currentSystem;\n  builder = \"/bin/sh\";\n  args = [ \"-c\" \"echo app > $out\" ];\n  CFLAGS = \"-O2\";\n}",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "derivation {\n  name = \"app\";\n  system = builtins.currentSystem;\n  builder = \"/bin/sh\";\n  args = [ \"-c\" \"echo app > $out\" ];\n  CFLAGS = \"-O2 -fstack-protector-strong\";\n}",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    }
+   ],
+   "closure": null,
+   "diff": [
+    "sample:hello",
+    "sample:hello-patched"
+   ],
+   "related": [
+    "first-derivation",
+    "override-attrs"
+   ]
+  },
+  "override-attrs": {
+   "id": "override-attrs",
+   "title": "Change a package with overrideAttrs",
+   "summary": "Rebuild hello with another configure flag, then compare it with the original.",
+   "level": "advanced",
+   "needs": "nixpkgs",
+   "tags": [
+    "nixpkgs",
+    "overrides",
+    "closure",
+    "diff"
+   ],
+   "cell_count": 2,
+   "runnable_count": 1,
+   "has_closure": true,
+   "has_diff": true,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# overrideAttrs\n\n`overrideAttrs` rebuilds a package with some attributes changed. Everything that\ndepends on a changed package is rebuilt too, which is why one flag can touch many\nstore paths. The closure view shows what `hello` needs; the diff view shows what\nchanges when it is built differently.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "let\n  pkgs = import <nixpkgs> { };\nin\npkgs.hello.overrideAttrs (old: {\n  configureFlags = (old.configureFlags or [ ]) ++ [ \"--enable-hardening\" ];\n})",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    }
+   ],
+   "closure": "sample:hello",
+   "diff": [
+    "sample:hello",
+    "sample:hello-patched"
+   ],
+   "related": [
+    "why-builds-differ",
+    "stdenv-mkderivation"
+   ]
+  },
+  "mini-mkderivation": {
+   "id": "mini-mkderivation",
+   "title": "Write your own mkDerivation",
+   "summary": "A function that wraps `derivation`, the way stdenv does at larger scale.",
+   "level": "advanced",
+   "needs": "pure",
+   "tags": [
+    "derivation",
+    "functions"
+   ],
+   "cell_count": 2,
+   "runnable_count": 1,
+   "has_closure": false,
+   "has_diff": false,
+   "cells": [
+    {
+     "kind": "markdown",
+     "source": "# Your own mkDerivation\n\n`stdenv.mkDerivation` is a function that fills in the boring attributes of\n`derivation` (the system, the builder, a build script) from the interesting ones. The\nsame idea in a few lines: callers give a `name` and a `buildCommand`, the helper adds\nthe rest.",
+     "mode": "eval",
+     "json_output": false,
+     "expected": null
+    },
+    {
+     "kind": "nix",
+     "source": "let\n  mkDerivation =\n    { name, buildCommand, ... }@attrs:\n    derivation (\n      {\n        system = builtins.currentSystem;\n        builder = \"/bin/sh\";\n        args = [ \"-c\" buildCommand ];\n      }\n      // removeAttrs attrs [ \"buildCommand\" ]\n    );\nin\nmkDerivation {\n  name = \"mini-hello\";\n  buildCommand = \"echo hello > $out\";\n}",
+     "mode": "instantiate",
+     "json_output": false,
+     "expected": null
+    }
+   ],
+   "closure": null,
+   "diff": null,
+   "related": [
+    "stdenv-mkderivation",
+    "first-derivation"
+   ]
+  }
+ },
+ "closure_samples": {
+  "hello": {
+   "id": "eb8fbc19b6dfb8964049",
+   "roots": [
+    "pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1"
+   ],
+   "complete": true,
+   "path_count": 5,
+   "edge_count": 5,
+   "total_size": 33533840,
+   "warnings": [],
+   "nodes": [
+    {
+     "id": "pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1",
+     "path": "/nix/store/pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1",
+     "hash": "pk3ddib13ngfwnq2n6l651zwgzmzxjf0",
+     "name": "hello-2.12.1",
+     "pname": "hello",
+     "version": "2.12.1",
+     "size": 226552,
+     "closure_size": 33533840,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 0,
+     "depth": 0,
+     "in_cycle": false
+    },
+    {
+     "id": "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+     "path": "/nix/store/n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+     "hash": "n6bwybm5al10n1nyk1czfd2ylf8z4gir",
+     "name": "glibc-2.38-27",
+     "pname": "glibc",
+     "version": "2.38-27",
+     "size": 31005712,
+     "closure_size": 33307288,
+     "closure_count": 4,
+     "references": 3,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "path": "/nix/store/59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "hash": "59fjqflrnl6lm8j1paz39fwvyrcgw89s",
+     "name": "libidn2-2.3.4",
+     "pname": "libidn2",
+     "version": "2.3.4",
+     "size": 345104,
+     "closure_size": 2162368,
+     "closure_count": 2,
+     "references": 1,
+     "referrers": 1,
+     "depth": 2,
+     "in_cycle": false
+    },
+    {
+     "id": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+     "path": "/nix/store/dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+     "hash": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51",
+     "name": "xgcc-13.2.0-libgcc",
+     "pname": "xgcc",
+     "version": "13.2.0-libgcc",
+     "size": 139208,
+     "closure_size": 139208,
+     "closure_count": 1,
+     "references": 0,
+     "referrers": 1,
+     "depth": 2,
+     "in_cycle": false
+    },
+    {
+     "id": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+     "path": "/nix/store/3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+     "hash": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7",
+     "name": "libunistring-1.1",
+     "pname": "libunistring",
+     "version": "1.1",
+     "size": 1817264,
+     "closure_size": 1817264,
+     "closure_count": 1,
+     "references": 0,
+     "referrers": 2,
+     "depth": 3,
+     "in_cycle": false
+    }
+   ],
+   "edges": [
+    [
+     "pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1",
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+     "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4"
+    ],
+    [
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+     "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc"
+    ],
+    [
+     "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1"
+    ]
+   ],
+   "layers": [
+    [
+     "pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1"
+    ],
+    [
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc"
+    ],
+    [
+     "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1"
+    ]
+   ],
+   "weights": {
+    "total": 33533840,
+    "items": [
+     {
+      "key": "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+      "name": "glibc-2.38-27",
+      "size": 31005712,
+      "percent": 92.46096480450792,
+      "count": 1
+     },
+     {
+      "key": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+      "name": "libunistring-1.1",
+      "size": 1817264,
+      "percent": 5.419194461475334,
+      "count": 1
+     },
+     {
+      "key": "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+      "name": "libidn2-2.3.4",
+      "size": 345104,
+      "percent": 1.0291216275857462,
+      "count": 1
+     },
+     {
+      "key": "pk3ddib13ngfwnq2n6l651zwgzmzxjf0-hello-2.12.1",
+      "name": "hello-2.12.1",
+      "size": 226552,
+      "percent": 0.6755921779313075,
+      "count": 1
+     },
+     {
+      "key": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+      "name": "xgcc-13.2.0-libgcc",
+      "size": 139208,
+      "percent": 0.41512692849968863,
+      "count": 1
+     }
+    ],
+    "other": null
+   }
+  },
+  "hello-patched": {
+   "id": "2c59fe4106619e4ab870",
+   "roots": [
+    "khl0jyfh86ahva2sy867npr21ay533y5-hello-2.12.1"
+   ],
+   "complete": true,
+   "path_count": 6,
+   "edge_count": 7,
+   "total_size": 35485144,
+   "warnings": [],
+   "nodes": [
+    {
+     "id": "khl0jyfh86ahva2sy867npr21ay533y5-hello-2.12.1",
+     "path": "/nix/store/khl0jyfh86ahva2sy867npr21ay533y5-hello-2.12.1",
+     "hash": "khl0jyfh86ahva2sy867npr21ay533y5",
+     "name": "hello-2.12.1",
+     "pname": "hello",
+     "version": "2.12.1",
+     "size": 229880,
+     "closure_size": 35485144,
+     "closure_count": 6,
+     "references": 2,
+     "referrers": 0,
+     "depth": 0,
+     "in_cycle": false
+    },
+    {
+     "id": "p0jghn5p8q2swnqxz40pgm20zkc3dr0p-libseccomp-2.5.5",
+     "path": "/nix/store/p0jghn5p8q2swnqxz40pgm20zkc3dr0p-libseccomp-2.5.5",
+     "hash": "p0jghn5p8q2swnqxz40pgm20zkc3dr0p",
+     "name": "libseccomp-2.5.5",
+     "pname": "libseccomp",
+     "version": "2.5.5",
+     "size": 412776,
+     "closure_size": 35255264,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "xpvfngfzrcy3abbzpm9mcw4rbwmp7cxj-glibc-2.39-5",
+     "path": "/nix/store/xpvfngfzrcy3abbzpm9mcw4rbwmp7cxj-glibc-2.39-5",
+     "hash": "xpvfngfzrcy3abbzpm9mcw4rbwmp7cxj",
+     "name": "glibc-2.39-5",
+     "pname": "glibc",
+     "version": "2.39-5",
+     "size": 32540912,
+     "closure_size": 34842488,
+     "closure_count": 4,
+     "references": 3,
+     "referrers": 2,
+     "depth": 2,
+     "in_cycle": false
+    },
+    {
+     "id": "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "path": "/nix/store/59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "hash": "59fjqflrnl6lm8j1paz39fwvyrcgw89s",
+     "name": "libidn2-2.3.4",
+     "pname": "libidn2",
+     "version": "2.3.4",
+     "size": 345104,
+     "closure_size": 2162368,
+     "closure_count": 2,
+     "references": 1,
+     "referrers": 1,
+     "depth": 3,
+     "in_cycle": false
+    },
+    {
+     "id": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+     "path": "/nix/store/dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+     "hash": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51",
+     "name": "xgcc-13.2.0-libgcc",
+     "pname": "xgcc",
+     "version": "13.2.0-libgcc",
+     "size": 139208,
+     "closure_size": 139208,
+     "closure_count": 1,
+     "references": 0,
+     "referrers": 1,
+     "depth": 3,
+     "in_cycle": false
+    },
+    {
+     "id": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+     "path": "/nix/store/3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+     "hash": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7",
+     "name": "libunistring-1.1",
+     "pname": "libunistring",
+     "version": "1.1",
+     "size": 1817264,
+     "closure_size": 1817264,
+     "closure_count": 1,
+     "references": 0,
+     "referrers": 2,
+     "depth": 4,
+     "in_cycle": false
+    }
+   ],
+   "edges": [
+    [
+     "khl0jyfh86ahva2sy867npr21ay533y5-hello-2.12.1",
+     "p0jghn5p8q2swnqxz40pgm20zkc3dr0p-libseccomp-2.5.5"
+    ],
+    [
+     "p0jghn5p8q2swnqxz40pgm20zkc3dr0p-libseccomp-2.5.5",
+     "xpvfngfzrcy3abbzpm9mcw4rbwmp7cxj-glibc-2.39-5"
+    ],
+    [
+     "xpvfngfzrcy3abbzpm9mcw4rbwmp7cxj-glibc-2.39-5",
+     "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4"
+    ],
+    [
+     "xpvfngfzrcy3abbzpm9mcw4rbwmp7cxj-glibc-2.39-5",
+     "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc"
+    ],
+    [
+     "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1"
+    ]
+   ],
+   "layers": [
+    [
+     "khl0jyfh86ahva2sy867npr21ay533y5-hello-2.12.1"
+    ],
+    [
+     "p0jghn5p8q2swnqxz40pgm20zkc3dr0p-libseccomp-2.5.5"
+    ],
+    [
+     "xpvfngfzrcy3abbzpm9mcw4rbwmp7cxj-glibc-2.39-5"
+    ],
+    [
+     "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc"
+    ],
+    [
+     "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1"
+    ]
+   ],
+   "weights": {
+    "total": 35485144,
+    "items": [
+     {
+      "key": "xpvfngfzrcy3abbzpm9mcw4rbwmp7cxj-glibc-2.39-5",
+      "name": "glibc-2.39-5",
+      "size": 32540912,
+      "percent": 91.70291657827286,
+      "count": 1
+     },
+     {
+      "key": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+      "name": "libunistring-1.1",
+      "size": 1817264,
+      "percent": 5.121196633723679,
+      "count": 1
+     },
+     {
+      "key": "p0jghn5p8q2swnqxz40pgm20zkc3dr0p-libseccomp-2.5.5",
+      "name": "libseccomp-2.5.5",
+      "size": 412776,
+      "percent": 1.1632360855010198,
+      "count": 1
+     },
+     {
+      "key": "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+      "name": "libidn2-2.3.4",
+      "size": 345104,
+      "percent": 0.9725309273086226,
+      "count": 1
+     },
+     {
+      "key": "khl0jyfh86ahva2sy867npr21ay533y5-hello-2.12.1",
+      "name": "hello-2.12.1",
+      "size": 229880,
+      "percent": 0.647820394923577,
+      "count": 1
+     },
+     {
+      "key": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+      "name": "xgcc-13.2.0-libgcc",
+      "size": 139208,
+      "percent": 0.39229938027023364,
+      "count": 1
+     }
+    ],
+    "other": null
+   }
+  },
+  "python": {
+   "id": "1ef27ae98da71d9a9073",
+   "roots": [
+    "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1"
+   ],
+   "complete": true,
+   "path_count": 19,
+   "edge_count": 40,
+   "total_size": 153485512,
+   "warnings": [],
+   "nodes": [
+    {
+     "id": "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "path": "/nix/store/g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "hash": "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2",
+     "name": "python3-3.12.1",
+     "pname": "python3",
+     "version": "3.12.1",
+     "size": 104612880,
+     "closure_size": 153485512,
+     "closure_count": 19,
+     "references": 15,
+     "referrers": 0,
+     "depth": 0,
+     "in_cycle": false
+    },
+    {
+     "id": "cacjk2xn874ilmd32lgnwk97l84q8pys-openssl-3.0.12",
+     "path": "/nix/store/cacjk2xn874ilmd32lgnwk97l84q8pys-openssl-3.0.12",
+     "hash": "cacjk2xn874ilmd32lgnwk97l84q8pys",
+     "name": "openssl-3.0.12",
+     "pname": "openssl",
+     "version": "3.0.12",
+     "size": 6398192,
+     "closure_size": 39829216,
+     "closure_count": 6,
+     "references": 2,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "nprh9cvajj7z3q4rbac0w1bvs12v8q13-xz-5.4.4",
+     "path": "/nix/store/nprh9cvajj7z3q4rbac0w1bvs12v8q13-xz-5.4.4",
+     "hash": "nprh9cvajj7z3q4rbac0w1bvs12v8q13",
+     "name": "xz-5.4.4",
+     "pname": "xz",
+     "version": "5.4.4",
+     "size": 1258480,
+     "closure_size": 34565768,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "sld7gyj7xqp19zi0sfrhgn11gzs93wvn-expat-2.5.0",
+     "path": "/nix/store/sld7gyj7xqp19zi0sfrhgn11gzs93wvn-expat-2.5.0",
+     "hash": "sld7gyj7xqp19zi0sfrhgn11gzs93wvn",
+     "name": "expat-2.5.0",
+     "pname": "expat",
+     "version": "2.5.0",
+     "size": 410432,
+     "closure_size": 33717720,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "16nin83zj33bh3j5rpzacmb2v60qw6r6-mpdecimal-2.5.1",
+     "path": "/nix/store/16nin83zj33bh3j5rpzacmb2v60qw6r6-mpdecimal-2.5.1",
+     "hash": "16nin83zj33bh3j5rpzacmb2v60qw6r6",
+     "name": "mpdecimal-2.5.1",
+     "pname": "mpdecimal",
+     "version": "2.5.1",
+     "size": 312952,
+     "closure_size": 33620240,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "j0z1c4jg833645nm76j7dzk70kswryq4-libxcrypt-4.4.36",
+     "path": "/nix/store/j0z1c4jg833645nm76j7dzk70kswryq4-libxcrypt-4.4.36",
+     "hash": "j0z1c4jg833645nm76j7dzk70kswryq4",
+     "name": "libxcrypt-4.4.36",
+     "pname": "libxcrypt",
+     "version": "4.4.36",
+     "size": 293016,
+     "closure_size": 33600304,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "gaarfk7w84zd9jk1zvx1jsamhsz4ibvp-bzip2-1.0.8",
+     "path": "/nix/store/gaarfk7w84zd9jk1zvx1jsamhsz4ibvp-bzip2-1.0.8",
+     "hash": "gaarfk7w84zd9jk1zvx1jsamhsz4ibvp",
+     "name": "bzip2-1.0.8",
+     "pname": "bzip2",
+     "version": "1.0.8",
+     "size": 166328,
+     "closure_size": 33473616,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "ivfdcpqhjlqqds85ic9fcq5bwww5rnpv-libffi-3.4.4",
+     "path": "/nix/store/ivfdcpqhjlqqds85ic9fcq5bwww5rnpv-libffi-3.4.4",
+     "hash": "ivfdcpqhjlqqds85ic9fcq5bwww5rnpv",
+     "name": "libffi-3.4.4",
+     "pname": "libffi",
+     "version": "3.4.4",
+     "size": 153200,
+     "closure_size": 33460488,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "gi4i2hc1m8c5rw11bga3cgxbprqnvwa1-sqlite-3.43.2",
+     "path": "/nix/store/gi4i2hc1m8c5rw11bga3cgxbprqnvwa1-sqlite-3.43.2",
+     "hash": "gi4i2hc1m8c5rw11bga3cgxbprqnvwa1",
+     "name": "sqlite-3.43.2",
+     "pname": "sqlite",
+     "version": "3.43.2",
+     "size": 2106320,
+     "closure_size": 37056232,
+     "closure_count": 8,
+     "references": 4,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "625winc2j6dn5xxi0g86gphi4jykj7yi-bash-5.2p15",
+     "path": "/nix/store/625winc2j6dn5xxi0g86gphi4jykj7yi-bash-5.2p15",
+     "hash": "625winc2j6dn5xxi0g86gphi4jykj7yi",
+     "name": "bash-5.2p15",
+     "pname": "bash",
+     "version": "5.2p15",
+     "size": 1593368,
+     "closure_size": 36419544,
+     "closure_count": 7,
+     "references": 3,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "gcgac424n5izyz6hp503g6d6vbgbzjrq-gdbm-1.23",
+     "path": "/nix/store/gcgac424n5izyz6hp503g6d6vbgbzjrq-gdbm-1.23",
+     "hash": "gcgac424n5izyz6hp503g6d6vbgbzjrq",
+     "name": "gdbm-1.23",
+     "pname": "gdbm",
+     "version": "1.23",
+     "size": 366264,
+     "closure_size": 35192440,
+     "closure_count": 7,
+     "references": 2,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "01q3ci72dilp8i7gik52njch44rrl8i6-tzdata-2023c",
+     "path": "/nix/store/01q3ci72dilp8i7gik52njch44rrl8i6-tzdata-2023c",
+     "hash": "01q3ci72dilp8i7gik52njch44rrl8i6",
+     "name": "tzdata-2023c",
+     "pname": "tzdata",
+     "version": "2023c",
+     "size": 864168,
+     "closure_size": 864168,
+     "closure_count": 1,
+     "references": 0,
+     "referrers": 1,
+     "depth": 1,
+     "in_cycle": false
+    },
+    {
+     "id": "i1s3vaknyv469n79x59byihhwdfxg0jg-zlib-1.3",
+     "path": "/nix/store/i1s3vaknyv469n79x59byihhwdfxg0jg-zlib-1.3",
+     "hash": "i1s3vaknyv469n79x59byihhwdfxg0jg",
+     "name": "zlib-1.3",
+     "pname": "zlib",
+     "version": "1.3",
+     "size": 123736,
+     "closure_size": 33431024,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 3,
+     "depth": 2,
+     "in_cycle": false
+    },
+    {
+     "id": "2gqlklh3naji9vwiqmghxdw5klp6c4ks-readline-8.2p1",
+     "path": "/nix/store/2gqlklh3naji9vwiqmghxdw5klp6c4ks-readline-8.2p1",
+     "hash": "2gqlklh3naji9vwiqmghxdw5klp6c4ks",
+     "name": "readline-8.2p1",
+     "pname": "readline",
+     "version": "8.2p1",
+     "size": 453240,
+     "closure_size": 34826176,
+     "closure_count": 6,
+     "references": 2,
+     "referrers": 4,
+     "depth": 2,
+     "in_cycle": false
+    },
+    {
+     "id": "274rs4ijqnq0c2rmr2idahlj5q5jqfmz-ncurses-6.4",
+     "path": "/nix/store/274rs4ijqnq0c2rmr2idahlj5q5jqfmz-ncurses-6.4",
+     "hash": "274rs4ijqnq0c2rmr2idahlj5q5jqfmz",
+     "name": "ncurses-6.4",
+     "pname": "ncurses",
+     "version": "6.4",
+     "size": 1065648,
+     "closure_size": 34372936,
+     "closure_count": 5,
+     "references": 1,
+     "referrers": 4,
+     "depth": 3,
+     "in_cycle": false
+    },
+    {
+     "id": "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+     "path": "/nix/store/n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+     "hash": "n6bwybm5al10n1nyk1czfd2ylf8z4gir",
+     "name": "glibc-2.38-27",
+     "pname": "glibc",
+     "version": "2.38-27",
+     "size": 31005712,
+     "closure_size": 33307288,
+     "closure_count": 4,
+     "references": 3,
+     "referrers": 14,
+     "depth": 4,
+     "in_cycle": false
+    },
+    {
+     "id": "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "path": "/nix/store/59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "hash": "59fjqflrnl6lm8j1paz39fwvyrcgw89s",
+     "name": "libidn2-2.3.4",
+     "pname": "libidn2",
+     "version": "2.3.4",
+     "size": 345104,
+     "closure_size": 2162368,
+     "closure_count": 2,
+     "references": 1,
+     "referrers": 1,
+     "depth": 5,
+     "in_cycle": false
+    },
+    {
+     "id": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+     "path": "/nix/store/dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+     "hash": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51",
+     "name": "xgcc-13.2.0-libgcc",
+     "pname": "xgcc",
+     "version": "13.2.0-libgcc",
+     "size": 139208,
+     "closure_size": 139208,
+     "closure_count": 1,
+     "references": 0,
+     "referrers": 1,
+     "depth": 5,
+     "in_cycle": false
+    },
+    {
+     "id": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+     "path": "/nix/store/3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+     "hash": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7",
+     "name": "libunistring-1.1",
+     "pname": "libunistring",
+     "version": "1.1",
+     "size": 1817264,
+     "closure_size": 1817264,
+     "closure_count": 1,
+     "references": 0,
+     "referrers": 2,
+     "depth": 6,
+     "in_cycle": false
+    }
+   ],
+   "edges": [
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "cacjk2xn874ilmd32lgnwk97l84q8pys-openssl-3.0.12"
+    ],
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "nprh9cvajj7z3q4rbac0w1bvs12v8q13-xz-5.4.4"
+    ],
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "sld7gyj7xqp19zi0sfrhgn11gzs93wvn-expat-2.5.0"
+    ],
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "16nin83zj33bh3j5rpzacmb2v60qw6r6-mpdecimal-2.5.1"
+    ],
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "j0z1c4jg833645nm76j7dzk70kswryq4-libxcrypt-4.4.36"
+    ],
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "gaarfk7w84zd9jk1zvx1jsamhsz4ibvp-bzip2-1.0.8"
+    ],
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "ivfdcpqhjlqqds85ic9fcq5bwww5rnpv-libffi-3.4.4"
+    ],
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "gi4i2hc1m8c5rw11bga3cgxbprqnvwa1-sqlite-3.43.2"
+    ],
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "625winc2j6dn5xxi0g86gphi4jykj7yi-bash-5.2p15"
+    ],
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "gcgac424n5izyz6hp503g6d6vbgbzjrq-gdbm-1.23"
+    ],
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+     "01q3ci72dilp8i7gik52njch44rrl8i6-tzdata-2023c"
+    ],
+    [
+     "cacjk2xn874ilmd32lgnwk97l84q8pys-openssl-3.0.12",
+     "i1s3vaknyv469n79x59byihhwdfxg0jg-zlib-1.3"
+    ],
+    [
+     "nprh9cvajj7z3q4rbac0w1bvs12v8q13-xz-5.4.4",
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "sld7gyj7xqp19zi0sfrhgn11gzs93wvn-expat-2.5.0",
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "16nin83zj33bh3j5rpzacmb2v60qw6r6-mpdecimal-2.5.1",
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "j0z1c4jg833645nm76j7dzk70kswryq4-libxcrypt-4.4.36",
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "gaarfk7w84zd9jk1zvx1jsamhsz4ibvp-bzip2-1.0.8",
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "ivfdcpqhjlqqds85ic9fcq5bwww5rnpv-libffi-3.4.4",
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "gi4i2hc1m8c5rw11bga3cgxbprqnvwa1-sqlite-3.43.2",
+     "i1s3vaknyv469n79x59byihhwdfxg0jg-zlib-1.3"
+    ],
+    [
+     "gi4i2hc1m8c5rw11bga3cgxbprqnvwa1-sqlite-3.43.2",
+     "2gqlklh3naji9vwiqmghxdw5klp6c4ks-readline-8.2p1"
+    ],
+    [
+     "625winc2j6dn5xxi0g86gphi4jykj7yi-bash-5.2p15",
+     "2gqlklh3naji9vwiqmghxdw5klp6c4ks-readline-8.2p1"
+    ],
+    [
+     "gcgac424n5izyz6hp503g6d6vbgbzjrq-gdbm-1.23",
+     "2gqlklh3naji9vwiqmghxdw5klp6c4ks-readline-8.2p1"
+    ],
+    [
+     "i1s3vaknyv469n79x59byihhwdfxg0jg-zlib-1.3",
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "2gqlklh3naji9vwiqmghxdw5klp6c4ks-readline-8.2p1",
+     "274rs4ijqnq0c2rmr2idahlj5q5jqfmz-ncurses-6.4"
+    ],
+    [
+     "274rs4ijqnq0c2rmr2idahlj5q5jqfmz-ncurses-6.4",
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+     "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4"
+    ],
+    [
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+     "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc"
+    ],
+    [
+     "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1"
+    ]
+   ],
+   "layers": [
+    [
+     "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1"
+    ],
+    [
+     "cacjk2xn874ilmd32lgnwk97l84q8pys-openssl-3.0.12",
+     "nprh9cvajj7z3q4rbac0w1bvs12v8q13-xz-5.4.4",
+     "sld7gyj7xqp19zi0sfrhgn11gzs93wvn-expat-2.5.0",
+     "16nin83zj33bh3j5rpzacmb2v60qw6r6-mpdecimal-2.5.1",
+     "j0z1c4jg833645nm76j7dzk70kswryq4-libxcrypt-4.4.36",
+     "gaarfk7w84zd9jk1zvx1jsamhsz4ibvp-bzip2-1.0.8",
+     "ivfdcpqhjlqqds85ic9fcq5bwww5rnpv-libffi-3.4.4",
+     "gi4i2hc1m8c5rw11bga3cgxbprqnvwa1-sqlite-3.43.2",
+     "625winc2j6dn5xxi0g86gphi4jykj7yi-bash-5.2p15",
+     "gcgac424n5izyz6hp503g6d6vbgbzjrq-gdbm-1.23",
+     "01q3ci72dilp8i7gik52njch44rrl8i6-tzdata-2023c"
+    ],
+    [
+     "i1s3vaknyv469n79x59byihhwdfxg0jg-zlib-1.3",
+     "2gqlklh3naji9vwiqmghxdw5klp6c4ks-readline-8.2p1"
+    ],
+    [
+     "274rs4ijqnq0c2rmr2idahlj5q5jqfmz-ncurses-6.4"
+    ],
+    [
+     "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27"
+    ],
+    [
+     "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+     "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc"
+    ],
+    [
+     "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1"
+    ]
+   ],
+   "weights": {
+    "total": 153485512,
+    "items": [
+     {
+      "key": "g8ynmcf5jbyjsr9rlbkl5qmzr7ahirh2-python3-3.12.1",
+      "name": "python3-3.12.1",
+      "size": 104612880,
+      "percent": 68.15814641840593,
+      "count": 1
+     },
+     {
+      "key": "n6bwybm5al10n1nyk1czfd2ylf8z4gir-glibc-2.38-27",
+      "name": "glibc-2.38-27",
+      "size": 31005712,
+      "percent": 20.201067576984073,
+      "count": 1
+     },
+     {
+      "key": "cacjk2xn874ilmd32lgnwk97l84q8pys-openssl-3.0.12",
+      "name": "openssl-3.0.12",
+      "size": 6398192,
+      "percent": 4.16859670768144,
+      "count": 1
+     },
+     {
+      "key": "gi4i2hc1m8c5rw11bga3cgxbprqnvwa1-sqlite-3.43.2",
+      "name": "sqlite-3.43.2",
+      "size": 2106320,
+      "percent": 1.3723249657596348,
+      "count": 1
+     },
+     {
+      "key": "3kvwbxdg57k1m1blzs8rysgq1rkrq3k7-libunistring-1.1",
+      "name": "libunistring-1.1",
+      "size": 1817264,
+      "percent": 1.1839970928331007,
+      "count": 1
+     },
+     {
+      "key": "625winc2j6dn5xxi0g86gphi4jykj7yi-bash-5.2p15",
+      "name": "bash-5.2p15",
+      "size": 1593368,
+      "percent": 1.038122738255582,
+      "count": 1
+     },
+     {
+      "key": "nprh9cvajj7z3q4rbac0w1bvs12v8q13-xz-5.4.4",
+      "name": "xz-5.4.4",
+      "size": 1258480,
+      "percent": 0.8199340664804896,
+      "count": 1
+     },
+     {
+      "key": "274rs4ijqnq0c2rmr2idahlj5q5jqfmz-ncurses-6.4",
+      "name": "ncurses-6.4",
+      "size": 1065648,
+      "percent": 0.6942987557027532,
+      "count": 1
+     },
+     {
+      "key": "01q3ci72dilp8i7gik52njch44rrl8i6-tzdata-2023c",
+      "name": "tzdata-2023c",
+      "size": 864168,
+      "percent": 0.5630290369034961,
+      "count": 1
+     },
+     {
+      "key": "2gqlklh3naji9vwiqmghxdw5klp6c4ks-readline-8.2p1",
+      "name": "readline-8.2p1",
+      "size": 453240,
+      "percent": 0.2952982298420453,
+      "count": 1
+     },
+     {
+      "key": "sld7gyj7xqp19zi0sfrhgn11gzs93wvn-expat-2.5.0",
+      "name": "expat-2.5.0",
+      "size": 410432,
+      "percent": 0.2674076495246014,
+      "count": 1
+     },
+     {
+      "key": "gcgac424n5izyz6hp503g6d6vbgbzjrq-gdbm-1.23",
+      "name": "gdbm-1.23",
+      "size": 366264,
+      "percent": 0.23863099208998959,
+      "count": 1
+     },
+     {
+      "key": "59fjqflrnl6lm8j1paz39fwvyrcgw89s-libidn2-2.3.4",
+      "name": "libidn2-2.3.4",
+      "size": 345104,
+      "percent": 0.22484467459052423,
+      "count": 1
+     },
+     {
+      "key": "16nin83zj33bh3j5rpzacmb2v60qw6r6-mpdecimal-2.5.1",
+      "name": "mpdecimal-2.5.1",
+      "size": 312952,
+      "percent": 0.20389676909700769,
+      "count": 1
+     },
+     {
+      "key": "j0z1c4jg833645nm76j7dzk70kswryq4-libxcrypt-4.4.36",
+      "name": "libxcrypt-4.4.36",
+      "size": 293016,
+      "percent": 0.19090792100299345,
+      "count": 1
+     },
+     {
+      "key": "gaarfk7w84zd9jk1zvx1jsamhsz4ibvp-bzip2-1.0.8",
+      "name": "bzip2-1.0.8",
+      "size": 166328,
+      "percent": 0.10836723142963486,
+      "count": 1
+     },
+     {
+      "key": "ivfdcpqhjlqqds85ic9fcq5bwww5rnpv-libffi-3.4.4",
+      "name": "libffi-3.4.4",
+      "size": 153200,
+      "percent": 0.09981398113979643,
+      "count": 1
+     },
+     {
+      "key": "dbjqpj2ijm3sc2mnw9jbn3h99w3sdl51-xgcc-13.2.0-libgcc",
+      "name": "xgcc-13.2.0-libgcc",
+      "size": 139208,
+      "percent": 0.09069781126963958,
+      "count": 1
+     },
+     {
+      "key": "i1s3vaknyv469n79x59byihhwdfxg0jg-zlib-1.3",
+      "name": "zlib-1.3",
+      "size": 123736,
+      "percent": 0.08061738100727057,
+      "count": 1
+     }
+    ],
+    "other": null
+   }
+  }
+ },
+ "err_422_validation": {
+  "request": "POST /api/run",
+  "body": {
+   "code": ""
+  },
+  "status": 422,
+  "response": {
+   "detail": [
+    {
+     "type": "string_too_short",
+     "loc": [
+      "body",
+      "code"
+     ],
+     "msg": "String should have at least 1 character",
+     "input": "",
+     "ctx": {
+      "min_length": 1
+     }
+    }
+   ]
+  }
+ }
+}
