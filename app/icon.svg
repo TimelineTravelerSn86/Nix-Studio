@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Nix Studio">
+  <rect width="48" height="48" rx="11" fill="#15213A"/>
+  <path d="M35 35V13" fill="none" stroke="#7FB8FF" stroke-opacity=".65" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M13 35V13L35 35" fill="none" stroke="#F5B84B" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#F5B84B">
+    <circle cx="13" cy="35" r="6"/>
+    <circle cx="13" cy="13" r="4.8"/>
+    <circle cx="35" cy="35" r="4.4"/>
+  </g>
+  <circle cx="35" cy="13" r="4" fill="#15213A" stroke="#7FB8FF" stroke-width="2.4"/>
+</svg>
