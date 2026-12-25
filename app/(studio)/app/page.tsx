@@ -17,6 +17,7 @@ import {
 import { api } from '@/lib/api/client';
 import { Button, Skeleton, StatusChip } from '@/components/ui/Primitives';
 import { formatRelativeTime } from '@/lib/format/format';
+import { isWorkspaceMember } from '@/lib/workspace/helpers';
 import { useFeedback } from '@/components/providers/Providers';
 
 export default function StudioHomePage() {
@@ -55,6 +56,8 @@ export default function StudioHomePage() {
   const notebooks = notebooksQuery.data?.items ?? [];
   const examples = catalogQuery.data?.items.slice(0, 3) ?? [];
   const runner = runnerQuery.data;
+  const isMember = isWorkspaceMember(user?.kind);
+  const runsRealNix = Boolean(runner?.nix_available || isMember);
   const isFirstTime = !notebooksQuery.isLoading && notebooks.length === 0;
 
   return (
@@ -65,7 +68,9 @@ export default function StudioHomePage() {
             Welcome{user?.name ? `, ${user.name}` : ''}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Pick up a notebook, inspect a dependency closure, or practise in the simulated shell.
+            {isMember
+              ? 'Pick up a notebook, inspect a dependency closure, or open a live Nix sandbox terminal.'
+              : 'Pick up a notebook, inspect a dependency closure, or practise in the simulated shell.'}
           </p>
         </div>
         {isFirstTime ? (
@@ -115,7 +120,9 @@ export default function StudioHomePage() {
           <Terminal className="h-5 w-5 text-teal mb-3" strokeWidth={1.75} />
           <div className="font-display font-bold text-text">Open terminal</div>
           <p className="mt-1 text-xs text-muted">
-            A 36-command simulated NixOS shell with generations.
+            {isMember
+              ? 'Real NixOS sandboxes with xterm, live stats, and /root file editing.'
+              : 'Isolated NixOS sandbox shells, live monitor, and /root file editor.'}
           </p>
         </Link>
       </section>
@@ -198,7 +205,7 @@ export default function StudioHomePage() {
       {/* System state line */}
       <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
         <div className="flex items-center gap-2">
-          {runner?.nix_available ? (
+          {runsRealNix ? (
             <StatusChip tone="success" icon={<Cpu className="h-3 w-3" />}>
               Nix runner
             </StatusChip>
@@ -210,7 +217,9 @@ export default function StudioHomePage() {
           <span>
             {runner?.nix_available
               ? 'Cells evaluate using Nix on this server.'
-              : 'Nix is not installed on this server; only prepared examples answer.'}
+              : isMember
+                ? 'Signed-in workspace sandboxes run real Nix.'
+                : 'Nix is not installed on this server; only prepared examples answer.'}
           </span>
         </div>
         <Link href="/status" className="text-link hover:underline">
