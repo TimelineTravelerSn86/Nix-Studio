@@ -20,7 +20,7 @@ export function middleware(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com",
     "font-src 'self' data:",
-    "connect-src 'self'",
+    "connect-src 'self' ws: wss:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
