@@ -44,26 +44,37 @@ export function parseApiErrorBody(
   const currentRevision =
     revHeader && /^\d+$/.test(revHeader) ? Number.parseInt(revHeader, 10) : undefined;
 
-  if (body && typeof body === 'object' && 'detail' in body) {
-    const detail = (body as { detail: unknown }).detail;
-    if (typeof detail === 'string' && detail.trim()) {
-      return new ApiError({ status, message: detail, retryAfter, currentRevision });
+  if (body && typeof body === 'object') {
+    if ('detail' in body) {
+      const detail = (body as { detail: unknown }).detail;
+      if (typeof detail === 'string' && detail.trim()) {
+        return new ApiError({ status, message: detail, retryAfter, currentRevision });
+      }
+      if (Array.isArray(detail)) {
+        const fields: ValidationErrorItem[] = detail
+          .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+          .map((item) => ({
+            loc: Array.isArray(item.loc)
+              ? item.loc.map((part) => (typeof part === 'number' ? part : String(part)))
+              : [],
+            msg: typeof item.msg === 'string' ? item.msg : 'Invalid value',
+            type: typeof item.type === 'string' ? item.type : 'validation_error',
+          }));
+        const message =
+          fields.length > 0
+            ? fields.map((f) => `${f.loc.slice(1).join('.') || 'input'}: ${f.msg}`).join('; ')
+            : 'Input validation failed.';
+        return new ApiError({ status, message, fields, retryAfter, currentRevision });
+      }
     }
-    if (Array.isArray(detail)) {
-      const fields: ValidationErrorItem[] = detail
-        .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
-        .map((item) => ({
-          loc: Array.isArray(item.loc)
-            ? item.loc.map((part) => (typeof part === 'number' ? part : String(part)))
-            : [],
-          msg: typeof item.msg === 'string' ? item.msg : 'Invalid value',
-          type: typeof item.type === 'string' ? item.type : 'validation_error',
-        }));
-      const message =
-        fields.length > 0
-          ? fields.map((f) => `${f.loc.slice(1).join('.') || 'input'}: ${f.msg}`).join('; ')
-          : 'Input validation failed.';
-      return new ApiError({ status, message, fields, retryAfter, currentRevision });
+
+    for (const key of ['message', 'error'] as const) {
+      if (key in body) {
+        const val = (body as Record<string, unknown>)[key];
+        if (typeof val === 'string' && val.trim()) {
+          return new ApiError({ status, message: val, retryAfter, currentRevision });
+        }
+      }
     }
   }
 
