@@ -28,6 +28,7 @@ import { WeightsTreemap } from '@/components/graph/WeightsTreemap';
 import { byteLength, formatBytes, truncateStorePath } from '@/lib/format/format';
 import { LIMITS } from '@/content/site';
 import { useFeedback } from '@/components/providers/Providers';
+import { WorkspaceBuildPicker } from '@/components/workspace/WorkspaceBuildPicker';
 import type { ClosureOut, NodeDetailOut } from '@/lib/api/types';
 
 const ClosureFlowGraph = dynamic(
@@ -48,7 +49,7 @@ export function ClosuresView() {
   const viewParam = (searchParams.get('view') as ViewTab) || 'graph';
   const sampleParam = searchParams.get('sample') || '';
 
-  const [inputMode, setInputMode] = useState<'sample' | 'path' | 'paste'>('sample');
+  const [inputMode, setInputMode] = useState<'sample' | 'path' | 'paste' | 'workspace'>('sample');
   const [selectedSample, setSelectedSample] = useState(sampleParam || 'python');
   const [storePath, setStorePath] = useState('');
   const [pasteText, setPasteText] = useState('');
@@ -269,6 +270,7 @@ export function ClosuresView() {
                 { id: 'sample', label: 'Sample' },
                 { id: 'path', label: 'Store path' },
                 { id: 'paste', label: 'Paste / upload JSON' },
+                { id: 'workspace', label: 'Analyse my build' },
               ] as const
             ).map((tab) => (
               <button
@@ -390,6 +392,30 @@ export function ClosuresView() {
                 {analysing ? 'Analysing...' : 'Analyse JSON'}
               </Button>
             </div>
+          </div>
+        )}
+
+        {inputMode === 'workspace' && (
+          <div className="space-y-2.5">
+            <p className="text-xs text-muted">
+              Select a workspace sandbox and installable (defaults to{' '}
+              <code className="font-mono">./result</code>) to extract its runtime closure JSON and
+              inspect it here.
+            </p>
+            <WorkspaceBuildPicker
+              kind="closure"
+              label="Analyse my build"
+              returnPath="/app/closures"
+              disabled={analysing}
+              onLoaded={async (jsonText, meta) => {
+                setPasteText(jsonText);
+                toast({
+                  tone: 'info',
+                  message: `Loaded closure from ${meta.sandbox} (${meta.installable}).`,
+                });
+                await runAnalysis({ data: jsonText });
+              }}
+            />
           </div>
         )}
       </section>
