@@ -497,3 +497,33 @@ export type NotebookEvent =
   | { event: 'skipped'; data: { cell_id: string; reason: string } }
   | { event: 'done'; data: { ran: number; failed: number; skipped: number; stopped: boolean } }
   | { event: 'error'; data: { status: number; detail: string } };
+
+// Real Nix Workspace endpoints (/api/workspace/*)
+
+export type SandboxSize = 'small' | 'standard' | 'large';
+
+export interface WorkspaceTicketOut {
+  ticket: string;
+}
+
+export interface WorkspaceSessionOut {
+  id: string;
+  sandbox: string;
+}
+
+export interface WorkspaceStatOut {
+  sandbox: string;
+  cpu: string;
+  memory: string;
+  memory_percent: string;
+  processes: string;
+}
+
+export interface WorkspaceFileOut {
+  path: string;
+  content: string;
+}
+
+export interface WorkspaceBuildDataOut {
+  data: unknown;
+}
