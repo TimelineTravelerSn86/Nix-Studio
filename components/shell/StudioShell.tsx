@@ -32,6 +32,7 @@ import { Button, StatusChip } from '@/components/ui/Primitives';
 import { CommandPalette } from './CommandPalette';
 import { formatTimeRemaining } from '@/lib/format/format';
 import { isApiError } from '@/lib/api/errors';
+import { isWorkspaceMember } from '@/lib/workspace/helpers';
 import { useFeedback } from '@/components/providers/Providers';
 
 const NAV_ITEMS = [
@@ -128,6 +129,8 @@ export function StudioShell({
   const user = me?.user;
   const runner = runnerQuery.data;
   const isBuiltin = me?.mode === 'open' || user?.kind === 'builtin';
+  const isMember = isWorkspaceMember(user?.kind);
+  const runsRealNix = Boolean(runner?.nix_available || isMember);
 
   const currentSection =
     NAV_ITEMS.find((item) =>
@@ -314,21 +317,21 @@ export function StudioShell({
               </StatusChip>
             )}
 
-            {runner && (
+            {(runner || isMember) && (
               <Popover.Root>
                 <Popover.Trigger asChild>
                   <button type="button" className="cursor-pointer rounded-full">
                     <StatusChip
-                      tone={runner.nix_available ? 'success' : 'violet'}
+                      tone={runsRealNix ? 'success' : 'violet'}
                       icon={
-                        runner.nix_available ? (
+                        runsRealNix ? (
                           <Cpu className="h-3 w-3" />
                         ) : (
                           <FlaskConical className="h-3 w-3" />
                         )
                       }
                     >
-                      {runner.nix_available ? 'Nix' : 'Simulated'}
+                      {runsRealNix ? 'Nix' : 'Simulated'}
                     </StatusChip>
                   </button>
                 </Popover.Trigger>
@@ -342,24 +345,28 @@ export function StudioShell({
                       Code runner
                     </div>
                     <p className="text-muted leading-snug">
-                      {runner.nix_available
+                      {runner?.nix_available
                         ? 'Real Nix evaluation is available on this server.'
-                        : 'Nix is not installed on this server. Only prepared examples answer.'}
+                        : isMember
+                          ? 'Your signed-in account runs real Nix inside your workspace sandboxes.'
+                          : 'Nix is not installed on this server. Only prepared examples answer.'}
                     </p>
-                    <dl className="grid grid-cols-2 gap-y-1.5 pt-2 border-t border-border tabular-nums">
-                      <dt className="text-muted">Mode</dt>
-                      <dd className="text-text font-mono text-end">{runner.mode}</dd>
-                      <dt className="text-muted">Bash cells</dt>
-                      <dd className="text-text text-end">
-                        {runner.bash_enabled ? 'Enabled' : 'Disabled'}
-                      </dd>
-                      <dt className="text-muted">Sandbox</dt>
-                      <dd className="text-text font-mono text-end">{runner.sandbox}</dd>
-                      <dt className="text-muted">Queue</dt>
-                      <dd className="text-text font-mono text-end">
-                        {runner.active} active / {runner.waiting} waiting
-                      </dd>
-                    </dl>
+                    {runner && (
+                      <dl className="grid grid-cols-2 gap-y-1.5 pt-2 border-t border-border tabular-nums">
+                        <dt className="text-muted">Mode</dt>
+                        <dd className="text-text font-mono text-end">{runner.mode}</dd>
+                        <dt className="text-muted">Bash cells</dt>
+                        <dd className="text-text text-end">
+                          {runner.bash_enabled ? 'Enabled' : 'Disabled'}
+                        </dd>
+                        <dt className="text-muted">Sandbox</dt>
+                        <dd className="text-text font-mono text-end">{runner.sandbox}</dd>
+                        <dt className="text-muted">Queue</dt>
+                        <dd className="text-text font-mono text-end">
+                          {runner.active} active / {runner.waiting} waiting
+                        </dd>
+                      </dl>
+                    )}
                   </Popover.Content>
                 </Popover.Portal>
               </Popover.Root>
