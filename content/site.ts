@@ -27,5 +27,6 @@ export const LIMITS = {
   terminalLineBytes: 4096,
   maxRunTimeoutSec: 60,
   maxTerminalSessions: 8,
+  maxSandboxes: 3,
   maxGraphNodes: 400,
 } as const;
