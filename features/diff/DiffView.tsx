@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/Primitives';
 import { formatBytes, formatSignedBytes } from '@/lib/format/format';
 import { useFeedback } from '@/components/providers/Providers';
+import { WorkspaceBuildPicker } from '@/components/workspace/WorkspaceBuildPicker';
 import type {
   ClosureDiffResult,
   DerivationDiff,
@@ -187,6 +188,8 @@ export function DiffView() {
   const [mode, setMode] = useState<'derivations' | 'closures'>('derivations');
   const [sourceA, setSourceA] = useState('sample:hello');
   const [sourceB, setSourceB] = useState('sample:hello-patched');
+  const [buildMetaA, setBuildMetaA] = useState<string | null>(null);
+  const [buildMetaB, setBuildMetaB] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [drvResult, setDrvResult] = useState<DerivationDiffResult | null>(null);
@@ -332,29 +335,90 @@ export function DiffView() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label htmlFor="diff-a" className="text-xs font-medium text-muted">
-              Side A (sample name, store path, or pasted JSON)
-            </label>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="diff-a" className="text-xs font-medium text-muted">
+                Side A (sample name, store path, or pasted JSON)
+              </label>
+              {buildMetaA && (
+                <span className="font-mono text-[11px] text-success truncate">
+                  {buildMetaA}
+                </span>
+              )}
+            </div>
             <Textarea
               id="diff-a"
               rows={2}
               value={sourceA}
-              onChange={(e) => setSourceA(e.target.value)}
+              onChange={(e) => {
+                setSourceA(e.target.value);
+                setBuildMetaA(null);
+              }}
               className="font-mono text-xs"
             />
+            <div className="rounded-[8px] border border-border bg-bg/60 p-2.5 space-y-1.5">
+              <div className="text-[11px] font-medium text-muted">
+                Analyse my build (Side A)
+              </div>
+              <WorkspaceBuildPicker
+                kind={mode === 'derivations' ? 'derivation' : 'closure'}
+                label="Load Side A"
+                compact
+                returnPath="/app/diff"
+                disabled={loading}
+                onLoaded={(jsonText, meta) => {
+                  setSourceA(jsonText);
+                  setBuildMetaA(`${meta.sandbox}: ${meta.installable}`);
+                  toast({
+                    tone: 'info',
+                    message: `Loaded Side A from ${meta.sandbox} (${meta.installable}).`,
+                  });
+                }}
+              />
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <label htmlFor="diff-b" className="text-xs font-medium text-muted">
-              Side B (sample name, store path, or pasted JSON)
-            </label>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="diff-b" className="text-xs font-medium text-muted">
+                Side B (sample name, store path, or pasted JSON)
+              </label>
+              {buildMetaB && (
+                <span className="font-mono text-[11px] text-success truncate">
+                  {buildMetaB}
+                </span>
+              )}
+            </div>
             <Textarea
               id="diff-b"
               rows={2}
               value={sourceB}
-              onChange={(e) => setSourceB(e.target.value)}
+              onChange={(e) => {
+                setSourceB(e.target.value);
+                setBuildMetaB(null);
+              }}
               className="font-mono text-xs"
             />
+            <div className="rounded-[8px] border border-border bg-bg/60 p-2.5 space-y-1.5">
+              <div className="text-[11px] font-medium text-muted">
+                Analyse my build (Side B)
+              </div>
+              <WorkspaceBuildPicker
+                kind={mode === 'derivations' ? 'derivation' : 'closure'}
+                label="Load Side B"
+                compact
+                returnPath="/app/diff"
+                disabled={loading}
+                onLoaded={(jsonText, meta) => {
+                  setSourceB(jsonText);
+                  setBuildMetaB(`${meta.sandbox}: ${meta.installable}`);
+                  toast({
+                    tone: 'info',
+                    message: `Loaded Side B from ${meta.sandbox} (${meta.installable}).`,
+                  });
+                }}
+              />
+            </div>
           </div>
         </div>
 
