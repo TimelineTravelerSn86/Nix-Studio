@@ -33,6 +33,7 @@ import type {
   ProvidersOut,
   RunEvent,
   RunnerStatusOut,
+  SandboxSize,
   SearchHitOut,
   SessionOut,
   SignedInOut,
@@ -41,6 +42,11 @@ import type {
   TokenOut,
   TurnOut,
   WeightsOut,
+  WorkspaceBuildDataOut,
+  WorkspaceFileOut,
+  WorkspaceSessionOut,
+  WorkspaceStatOut,
+  WorkspaceTicketOut,
 } from './types';
 
 function withMockParam(path: string): string {
@@ -66,11 +72,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
 
   if (!res.ok) {
+    const errType = res.headers.get('content-type') || '';
     let body: unknown = null;
-    try {
-      body = await res.json();
-    } catch {
-      body = null;
+    if (errType.includes('application/json')) {
+      body = await res.json().catch(() => null);
+    } else {
+      const text = await res.text().catch(() => '');
+      if (text.trim()) body = { detail: text.trim() };
     }
     throw parseApiErrorBody(res.status, body, res.headers);
   }
@@ -450,6 +458,60 @@ export const api = {
   },
   getTerminalCommands: () => request<CommandOut[]>('/api/terminal/commands'),
   getTerminalStatus: () => request<TerminalStatusOut>('/api/terminal/status'),
+
+  // Workspace (/api/workspace/*)
+  createWorkspaceTicket: () =>
+    request<WorkspaceTicketOut>('/api/workspace/tickets', { method: 'POST' }),
+  listSandboxes: () => request<string[]>('/api/workspace/sandboxes'),
+  upsertSandbox: (body: { sandbox: string; size: SandboxSize }) =>
+    request<void>('/api/workspace/sandboxes', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  deleteSandbox: (name: string) =>
+    request<void>(`/api/workspace/sandboxes/${encodeURIComponent(name)}`, {
+      method: 'DELETE',
+    }),
+  listWorkspaceSessions: () => request<WorkspaceSessionOut[]>('/api/workspace/sessions'),
+  createWorkspaceSession: (sandbox: string) =>
+    request<WorkspaceSessionOut>('/api/workspace/sessions', {
+      method: 'POST',
+      body: JSON.stringify({ sandbox }),
+    }),
+  deleteWorkspaceSession: (id: string) =>
+    request<void>(`/api/workspace/sessions/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  getWorkspaceStats: () => request<WorkspaceStatOut[]>('/api/workspace/stats'),
+  listWorkspaceFiles: (sandbox: string, path = '/root') => {
+    const sp = new URLSearchParams({ sandbox, path });
+    return request<string[]>(`/api/workspace/files?${sp.toString()}`);
+  },
+  readWorkspaceFile: (sandbox: string, path: string) => {
+    const sp = new URLSearchParams({ sandbox, path });
+    return request<WorkspaceFileOut>(`/api/workspace/file?${sp.toString()}`);
+  },
+  writeWorkspaceFile: (body: { sandbox: string; path: string; content: string }) =>
+    request<void>('/api/workspace/file', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  analyseWorkspaceClosure: (body: { sandbox: string; installable?: string }) =>
+    request<WorkspaceBuildDataOut>('/api/workspace/closure', {
+      method: 'POST',
+      body: JSON.stringify({
+        sandbox: body.sandbox,
+        installable: body.installable?.trim() || './result',
+      }),
+    }),
+  analyseWorkspaceDerivation: (body: { sandbox: string; installable?: string }) =>
+    request<WorkspaceBuildDataOut>('/api/workspace/derivation', {
+      method: 'POST',
+      body: JSON.stringify({
+        sandbox: body.sandbox,
+        installable: body.installable?.trim() || './result',
+      }),
+    }),
 };
 
 export type { AuthUserOut, CellOut, ExecutionOut };
