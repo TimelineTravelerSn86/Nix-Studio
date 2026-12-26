@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Activity, Cpu, HardDrive, MemoryStick, RefreshCw } from 'lucide-react';
+import { Activity, Cpu, HardDrive, RefreshCw } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import type { WorkspaceStatOut } from '@/lib/api/types';
 import { Button, Skeleton, StatusChip } from '@/components/ui/Primitives';
@@ -182,20 +182,24 @@ export function WorkspaceMonitor({ selectedSandbox }: WorkspaceMonitorProps) {
                     {item.processes} proc
                   </StatusChip>
                 </div>
-                <dl className="grid gap-1 tabular-nums">
-                  {[
-                    { label: 'CPU', Icon: Cpu, value: item.cpu },
-                    { label: 'RAM', Icon: MemoryStick, value: `${item.memory} (${item.memory_percent})` },
-                    { label: 'Disk', Icon: HardDrive, value: item.disk || 'measuring…' },
-                  ].map(({ label, Icon, value }) => (
-                    <div key={label} className="flex items-center gap-1.5 text-muted">
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-teal" aria-hidden />
-                      <dt className="w-9 shrink-0">{label}</dt>
-                      <dd className="text-text font-mono truncate" title={value}>
-                        {value}
-                      </dd>
-                    </div>
-                  ))}
+                <dl className="grid grid-cols-2 gap-2 tabular-nums">
+                  <div className="flex items-center gap-1.5 text-muted">
+                    <Cpu className="h-3.5 w-3.5 shrink-0 text-teal" />
+                    <dt className="sr-only">CPU</dt>
+                    <dd className="text-text font-mono truncate" title={`CPU: ${item.cpu}`}>
+                      {item.cpu}
+                    </dd>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-muted">
+                    <HardDrive className="h-3.5 w-3.5 shrink-0 text-link" />
+                    <dt className="sr-only">Memory</dt>
+                    <dd
+                      className="text-text font-mono truncate"
+                      title={`Memory: ${item.memory} (${item.memory_percent})`}
+                    >
+                      {item.memory} ({item.memory_percent})
+                    </dd>
+                  </div>
                 </dl>
               </li>
             );
