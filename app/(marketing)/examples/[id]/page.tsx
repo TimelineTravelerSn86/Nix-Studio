@@ -2,13 +2,33 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ArrowLeft } from 'lucide-react';
-import { BUNDLED_CATALOG, getBundledCatalogEntry } from '@/content/public';
+import { AlertTriangle, ArrowLeft } from 'lucide-react';
+import { getServerEnv } from '@/lib/env';
+import type { EntryOut } from '@/lib/api/types';
 import { Button, CopyButton, StatusChip } from '@/components/ui/Primitives';
 import { SafeMarkdown } from '@/components/ui/SafeMarkdown';
 
-export function generateStaticParams() {
-  return BUNDLED_CATALOG.map((entry) => ({ id: entry.id }));
+export const dynamic = 'force-dynamic';
+
+async function fetchEntry(id: string): Promise<
+  | { state: 'unconfigured' }
+  | { state: 'not_found' }
+  | { state: 'error' }
+  | { state: 'ok'; entry: EntryOut }
+> {
+  const { BACKEND_URL } = getServerEnv();
+  if (!BACKEND_URL) return { state: 'unconfigured' };
+  try {
+    const res = await fetch(
+      `${BACKEND_URL.replace(/\/+$/, '')}/api/catalog/${encodeURIComponent(id)}`,
+      { cache: 'no-store' },
+    );
+    if (res.status === 404) return { state: 'not_found' };
+    if (!res.ok) return { state: 'error' };
+    return { state: 'ok', entry: (await res.json()) as EntryOut };
+  } catch {
+    return { state: 'error' };
+  }
 }
 
 export async function generateMetadata({
@@ -17,12 +37,12 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const entry = getBundledCatalogEntry(id);
-  if (!entry) return { title: 'Example not found' };
+  const result = await fetchEntry(id);
+  if (result.state !== 'ok') return { title: 'Example' };
   return {
-    title: entry.title,
-    description: entry.summary,
-    alternates: { canonical: `/examples/${entry.id}` },
+    title: result.entry.title,
+    description: result.entry.summary,
+    alternates: { canonical: `/examples/${result.entry.id}` },
   };
 }
 
@@ -32,12 +52,46 @@ export default async function ExampleDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const entry = getBundledCatalogEntry(id);
-  if (!entry) notFound();
+  const result = await fetchEntry(id);
 
-  const related = entry.related
-    .map((rid) => getBundledCatalogEntry(rid))
-    .filter((x): x is NonNullable<typeof x> => Boolean(x));
+  if (result.state === 'not_found') notFound();
+
+  if (result.state !== 'ok') {
+    const isUnconfigured = result.state === 'unconfigured';
+    return (
+      <div className="mx-auto max-w-[860px] px-4 sm:px-6 py-10 space-y-6">
+        <Link
+          href="/examples"
+          className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-text"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          All examples
+        </Link>
+        <div
+          role="alert"
+          className="rounded-[12px] border border-warning/40 bg-surface p-5 flex items-start gap-3"
+        >
+          <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <h1 className="font-display text-lg font-bold text-text">
+              {isUnconfigured ? 'Back end not configured' : 'Example unavailable'}
+            </h1>
+            <p className="text-sm text-muted">
+              {isUnconfigured
+                ? 'Set BACKEND_URL to load this example from the Nix Studio server.'
+                : 'Could not reach the catalog endpoint on the server.'}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const { entry } = result;
+  const relatedResults = await Promise.all(entry.related.map((rid) => fetchEntry(rid)));
+  const related = relatedResults
+    .filter((r): r is { state: 'ok'; entry: EntryOut } => r.state === 'ok')
+    .map((r) => r.entry);
 
   return (
     <div className="mx-auto max-w-[860px] px-4 sm:px-6 py-10 space-y-8">
