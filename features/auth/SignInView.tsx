@@ -18,7 +18,7 @@ const AUTH_ERRORS: Record<string, string> = {
   provider: 'The provider did not respond. Please try again.',
 };
 
-export function SignInView({ isMockMode }: { isMockMode: boolean }) {
+export function SignInView({ backendConfigured }: { backendConfigured: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -36,15 +36,17 @@ export function SignInView({ isMockMode }: { isMockMode: boolean }) {
   const providersQuery = useQuery({
     queryKey: ['auth', 'providers'],
     queryFn: api.getProviders,
+    enabled: backendConfigured,
   });
 
   useEffect(() => {
+    if (!backendConfigured) return;
     // If already signed in, jump straight to studio
     api
       .getMe()
       .then(() => router.replace(nextPath))
       .catch(() => {});
-  }, [nextPath, router]);
+  }, [backendConfigured, nextPath, router]);
 
   const handleOAuth = (loginUrl: string) => {
     const sep = loginUrl.includes('?') ? '&' : '?';
@@ -85,8 +87,8 @@ export function SignInView({ isMockMode }: { isMockMode: boolean }) {
             See what <span className="text-brand">Nix hides.</span>
           </h1>
           <p className="text-sm text-muted leading-relaxed">
-            Run Nix cells, inspect dependency closures, compare derivations, and practise safely in
-            a simulated NixOS shell.
+            Same result every time, and see why. Signed-in Google and GitHub accounts run real Nix
+            in isolated sandboxes; demo accounts are simulated and cannot use workspaces.
           </p>
         </div>
 
@@ -106,7 +108,7 @@ export function SignInView({ isMockMode }: { isMockMode: boolean }) {
               <ArrowLeft className="h-4 w-4" />
               Back to home
             </Link>
-            {isMockMode && <StatusChip tone="violet">Preview data</StatusChip>}
+            {!backendConfigured && <StatusChip tone="warning">Back end not configured</StatusChip>}
           </div>
 
           <div className="rounded-[14px] border border-border bg-surface p-6 sm:p-7 space-y-5">
@@ -132,11 +134,37 @@ export function SignInView({ isMockMode }: { isMockMode: boolean }) {
               </div>
             )}
 
-            {providersQuery.isLoading ? (
+            {!backendConfigured ? (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-[6px] border border-warning/50 bg-warning/10 px-3 py-3 text-sm text-warning"
+              >
+                <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+                <span>
+                  Back end not configured. Set <code className="font-mono text-xs">BACKEND_URL</code>{' '}
+                  to connect Nix Studio to its server.
+                </span>
+              </div>
+            ) : providersQuery.isLoading ? (
               <div className="py-6 text-center text-sm text-muted">Checking sign-in options...</div>
             ) : providersQuery.isError ? (
-              <div className="text-sm text-danger">
-                Could not reach the sign-in endpoint. Check that the server is running.
+              <div role="alert" className="text-sm text-danger space-y-1">
+                {isApiError(providersQuery.error) ? (
+                  <>
+                    <p>
+                      The sign-in endpoint returned HTTP {providersQuery.error.status}:{' '}
+                      {providersQuery.error.message}
+                    </p>
+                    {providersQuery.error.status === 401 && (
+                      <p className="text-xs text-muted">
+                        Check that <code className="font-mono">BACKEND_URL</code> points to your
+                        Nix Studio API server rather than another service running on port 8000.
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p>Could not reach the sign-in endpoint. Check that the server is running.</p>
+                )}
               </div>
             ) : (
               <div className="space-y-4">
@@ -198,15 +226,9 @@ export function SignInView({ isMockMode }: { isMockMode: boolean }) {
                       <span>{submitting ? 'Starting demo...' : 'Start a demo'}</span>
                     </Button>
                     <p className="text-xs text-muted leading-relaxed">
-                      No email required. A demo account and all its notebooks and terminals are
-                      erased after {formatTtl(data.demo.ttl)}.
+                      No email required. Demo notebook cells are simulated, demo accounts cannot use
+                      workspaces, and all data is erased after {formatTtl(data.demo.ttl)}.
                     </p>
-                    {isMockMode && (
-                      <p className="text-xs text-muted leading-relaxed">
-                        In preview mode, choosing GitHub signs in a sample member account so you can
-                        review member-only features like Bash cells and API tokens.
-                      </p>
-                    )}
                   </form>
                 )}
               </div>
