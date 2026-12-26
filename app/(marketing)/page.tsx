@@ -2,15 +2,14 @@ import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowRight, ExternalLink, AlertTriangle } from 'lucide-react';
 import { siteConfig } from '@/content/site';
-import {
-  GLIBC_DIFF_EXCERPT,
-  LANDING_FAQS,
-  PYTHON_CLOSURE_SAMPLE,
-} from '@/content/public';
+import { LANDING_FAQS } from '@/content/public';
+import { getServerEnv } from '@/lib/env';
+import type { ClosureOut, DerivationDiffResult } from '@/lib/api/types';
 import { HeroClosureGraph } from '@/components/graph/HeroClosureGraph';
 import { ArcheRings } from '@/components/marketing/ArcheRings';
+import { MiniGraph } from '@/components/brand/MiniGraph';
 import {
   DiffExcerpt,
   FaqAccordion,
@@ -18,22 +17,60 @@ import {
   TerminalExcerpt,
   WhyChainExcerpt,
 } from '@/components/marketing/LandingExcerpts';
-import { Button, CopyButton } from '@/components/ui/Primitives';
+import { Button, CopyButton, StatusChip } from '@/components/ui/Primitives';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: { absolute: `${siteConfig.name} — ${siteConfig.tagline}` },
+  title: { absolute: `${siteConfig.name} — Same result every time, and see why.` },
   description:
-    'A learning workbench for Nix, NixOS and flakes. Run cells, find out why a package is in your closure, compare two builds, and practise on a simulated NixOS machine.',
+    'Same result every time, and see why. A Nix workbench for developers and learners: run real Nix in isolated sandboxes, inspect closures, and compare builds.',
   alternates: { canonical: '/' },
   openGraph: {
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
+    title: `${siteConfig.name} — Same result every time, and see why.`,
+    description: 'Same result every time, and see why.',
     type: 'website',
   },
 };
 
 const CURL_SNIPPET = `curl -H "Authorization: Bearer $NIXSTUDIO_TOKEN" \\
   https://your-host.example/api/notebooks`;
+
+async function fetchPublicPreviews(): Promise<{
+  backendConfigured: boolean;
+  closure: ClosureOut | null;
+  diff: DerivationDiffResult | null;
+}> {
+  const { BACKEND_URL } = getServerEnv();
+  if (!BACKEND_URL) {
+    return { backendConfigured: false, closure: null, diff: null };
+  }
+  const base = BACKEND_URL.replace(/\/+$/, '');
+  const [closureRes, diffRes] = await Promise.allSettled([
+    fetch(`${base}/api/closures`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: 'sample:python', edges: 'reduced' }),
+      cache: 'no-store',
+    }).then(async (r) => (r.ok ? ((await r.json()) as ClosureOut) : null)),
+    fetch(`${base}/api/diff/derivations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        a: { path: 'sample:hello' },
+        b: { path: 'sample:hello-patched' },
+        recursive: true,
+      }),
+      cache: 'no-store',
+    }).then(async (r) => (r.ok ? ((await r.json()) as DerivationDiffResult) : null)),
+  ]);
+
+  return {
+    backendConfigured: true,
+    closure: closureRes.status === 'fulfilled' ? closureRes.value : null,
+    diff: diffRes.status === 'fulfilled' ? diffRes.value : null,
+  };
+}
 
 export default async function LandingPage({
   searchParams,
@@ -45,11 +82,13 @@ export default async function LandingPage({
     redirect(`/sign-in?auth_error=${encodeURIComponent(params.auth_error)}`);
   }
 
+  const { backendConfigured, closure, diff } = await fetchPublicPreviews();
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareSourceCode',
     name: siteConfig.name,
-    description: siteConfig.description,
+    description: 'Same result every time, and see why.',
     codeRepository: siteConfig.repoUrl,
     license: 'https://opensource.org/licenses/MIT',
     author: {
@@ -70,24 +109,19 @@ export default async function LandingPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           <div className="lg:col-span-5 space-y-6">
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.05] text-text">
-              <span className="block">See what</span>
-              <span className="block text-brand">Nix hides.</span>
+              <span className="block">Same result every time,</span>
+              <span className="block text-brand">and see why.</span>
             </h1>
             <p className="text-base sm:text-lg text-muted leading-relaxed max-w-[44ch]">
-              A learning workbench for Nix, NixOS and flakes. Run cells, find out why a
-              package is in your closure, compare two builds, and practise on a simulated
-              NixOS machine.
+              A Nix workbench for developers and learners. Signed-in Google and GitHub accounts
+              run real Nix in their own sandbox, inspect closures, and compare builds.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Button asChild variant="primary" size="lg">
-                <Link href="/sign-in?demo=1">
-                  Start a demo
-                </Link>
+                <Link href="/sign-in?demo=1">Start a demo</Link>
               </Button>
               <Button asChild variant="secondary" size="lg">
-                <Link href="/sign-in">
-                  Sign in
-                </Link>
+                <Link href="/sign-in">Sign in</Link>
               </Button>
               <a
                 href={siteConfig.repoUrl}
@@ -100,12 +134,28 @@ export default async function LandingPage({
               </a>
             </div>
             <p className="text-xs text-muted">
-              Nothing to install. A demo account needs no email and is erased after one day.
+              Nothing to install. Demo notebook cells are simulated and erased after one day.
             </p>
           </div>
 
           <div className="lg:col-span-7">
-            <HeroClosureGraph closure={PYTHON_CLOSURE_SAMPLE} />
+            {closure ? (
+              <HeroClosureGraph closure={closure} />
+            ) : (
+              <div className="rounded-[14px] border border-border bg-surface p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4 min-h-[280px]">
+                <MiniGraph className="scale-110" />
+                <div className="space-y-1.5 max-w-sm">
+                  {!backendConfigured && (
+                    <StatusChip tone="warning">Back end not configured</StatusChip>
+                  )}
+                  <p className="text-sm text-muted leading-relaxed">
+                    {!backendConfigured
+                      ? 'Set BACKEND_URL to load live closure graphs and sample data from the server.'
+                      : 'Closure preview is currently unavailable. Sign in to analyse your own build or sample closures.'}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -136,7 +186,18 @@ export default async function LandingPage({
         {/* Question 2 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
           <div className="order-2 lg:order-1">
-            <DiffExcerpt diff={GLIBC_DIFF_EXCERPT} />
+            {diff ? (
+              <DiffExcerpt diff={diff} />
+            ) : (
+              <div className="rounded-[12px] border border-border bg-surface p-5 flex items-start gap-3 text-sm text-muted">
+                <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+                <span>
+                  {!backendConfigured
+                    ? 'Back end not configured. Connect BACKEND_URL to load a derivation diff from the server.'
+                    : 'Derivation diff preview is currently unavailable.'}
+                </span>
+              </div>
+            )}
           </div>
           <div className="order-1 lg:order-2 space-y-4">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-text">
@@ -163,8 +224,8 @@ export default async function LandingPage({
               What should I try next?
             </h2>
             <p className="text-base text-muted leading-relaxed max-w-[46ch]">
-              Nix and Bash cells with live output, revisions and 13 curated examples you
-              can open straight into your own notebook.
+              Nix and Bash cells with shared definitions, nixpkgs pinning and 13 curated examples
+              you can open straight into your own notebook. Output appears when each cell finishes.
             </p>
             <Link
               href="/examples"
@@ -184,17 +245,18 @@ export default async function LandingPage({
           </div>
           <div className="order-1 lg:order-2 space-y-4">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-text">
-              Where can I practise safely?
+              Where do I run real Nix?
             </h2>
             <p className="text-base text-muted leading-relaxed max-w-[46ch]">
-              A 36-command simulated shell with generations and rollback. Try commands and
-              break things without touching a real system.
+              Signed-in Google and GitHub accounts get persistent Nix sandboxes with a terminal,
+              file editor and direct build inspection. Sessions survive tab changes and server
+              restarts.
             </p>
             <Link
               href="/docs/simulated-terminal"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-link hover:underline"
             >
-              Read about the terminal
+              Read about workspaces
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -232,23 +294,19 @@ export default async function LandingPage({
               <tbody className="divide-y divide-border align-top">
                 <tr>
                   <td className="px-4 py-3.5 text-text">
-                    Evaluation by Nix when the server has Nix installed.
-                  </td>
-                  <td className="px-4 py-3.5 text-text">The terminal machine.</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3.5 text-text">
-                    Analysis and diffs of data you paste from your own machine.
+                    Signed-in Google and GitHub accounts: real Nix terminal, notebook cells, files
+                    and builds in your own sandbox.
                   </td>
                   <td className="px-4 py-3.5 text-text">
-                    The built-in sample closures (invented sizes and hashes).
+                    Demo account notebook cells (demo accounts cannot use workspaces).
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3.5 text-muted">—</td>
                   <td className="px-4 py-3.5 text-text">
-                    The runner on a server without Nix, which only answers prepared
-                    examples.
+                    Analysis and diffs of your own builds or data pasted from your machine.
+                  </td>
+                  <td className="px-4 py-3.5 text-text">
+                    The built-in sample closures (illustrative sizes and hashes).
                   </td>
                 </tr>
               </tbody>
@@ -309,7 +367,7 @@ export default async function LandingPage({
             </h2>
             <p className="text-base text-muted leading-relaxed max-w-[48ch]">
               Nix Studio rests on a small kernel of contracts and one place where the
-              system is composed. When an external tool like Nix is absent, modules
+              system is composed. When an optional capability is unavailable, modules
               degrade cleanly instead of collapsing.
             </p>
             <Link
@@ -342,9 +400,7 @@ export default async function LandingPage({
           </h2>
           <div>
             <Button asChild variant="primary" size="lg">
-              <Link href="/sign-in?demo=1">
-                Start a demo
-              </Link>
+              <Link href="/sign-in?demo=1">Start a demo</Link>
             </Button>
           </div>
         </div>
