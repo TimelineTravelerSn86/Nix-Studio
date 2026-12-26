@@ -14,7 +14,7 @@ export const siteConfig = {
   archeGreek: 'ἀρχή',
   backendCommit: '94cdedf',
   siteUrl: process.env.SITE_URL || 'http://localhost:3000',
-  isMockMode: !process.env.BACKEND_URL,
+  backendConfigured: Boolean(process.env.BACKEND_URL),
 } as const;
 
 export const LIMITS = {
