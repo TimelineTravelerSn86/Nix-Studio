@@ -252,13 +252,15 @@ export function ClosuresView() {
             Inspect package sizes, dependency layers, and the shortest reason a package is there.
           </p>
         </div>
-        <StatusChip
-          tone="violet"
-          icon={<FlaskConical className="h-3 w-3" />}
-          title="Built-in sample closures use illustrative sizes and hashes."
-        >
-          Sample sizes illustrative
-        </StatusChip>
+        {closure && lastPayload?.path?.startsWith('sample:') && (
+          <StatusChip
+            tone="violet"
+            icon={<FlaskConical className="h-3 w-3" />}
+            title="Built-in sample closures use illustrative sizes and hashes."
+          >
+            Sample sizes illustrative
+          </StatusChip>
+        )}
       </div>
 
       {/* Input panel */}
@@ -398,9 +400,11 @@ export function ClosuresView() {
         {inputMode === 'workspace' && (
           <div className="space-y-2.5">
             <p className="text-xs text-muted">
-              Select a workspace sandbox and installable (defaults to{' '}
-              <code className="font-mono">./result</code>) to extract its runtime closure JSON and
-              inspect it here.
+              Select a workspace sandbox and installable (such as{' '}
+              <code className="font-mono">./result</code>,{' '}
+              <code className="font-mono">/root/.nix-profile</code> or{' '}
+              <code className="font-mono">path:/root/project#default</code>) to extract its runtime
+              closure JSON and inspect it here.
             </p>
             <WorkspaceBuildPicker
               kind="closure"
