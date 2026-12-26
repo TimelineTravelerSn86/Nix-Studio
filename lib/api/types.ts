@@ -517,6 +517,7 @@ export interface WorkspaceStatOut {
   memory: string;
   memory_percent: string;
   processes: string;
+  disk?: string;
 }
 
 export interface WorkspaceFileOut {
