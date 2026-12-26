@@ -43,8 +43,8 @@ export default function PrivacyPage() {
             outputs.
           </li>
           <li>
-            <strong>In-memory only:</strong> simulated terminal sessions and uploaded
-            closure analyses are held in server memory and expire automatically.
+            <strong>In-memory only:</strong> uploaded closure analyses are held in server
+            memory and expire automatically.
           </li>
         </ul>
       </section>
