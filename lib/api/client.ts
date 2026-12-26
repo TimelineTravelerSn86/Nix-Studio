@@ -5,6 +5,7 @@ import type {
   CatalogPageOut,
   CatalogStatusOut,
   CellOut,
+  CellRunOut,
   CellType,
   ChangeOut,
   ClearedOut,
@@ -24,6 +25,7 @@ import type {
   InjectionOut,
   LoginSessionOut,
   MeOut,
+  NewSandboxOut,
   NewTokenOut,
   NodeDetailOut,
   NotebookEvent,
@@ -49,16 +51,8 @@ import type {
   WorkspaceTicketOut,
 } from './types';
 
-function withMockParam(path: string): string {
-  if (typeof window === 'undefined') return path;
-  const current = new URLSearchParams(window.location.search).get('mock');
-  if (!current) return path;
-  const sep = path.includes('?') ? '&' : '?';
-  return `${path}${sep}mock=${encodeURIComponent(current)}`;
-}
-
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const url = withMockParam(path);
+  const url = path;
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type') && typeof init.body === 'string') {
     headers.set('Content-Type', 'application/json');
@@ -127,7 +121,7 @@ export const api = {
     onEvent: (event: RunEvent) => void,
     signal?: AbortSignal,
   ): Promise<void> {
-    const res = await fetch(withMockParam('/api/run/stream'), {
+    const res = await fetch('/api/run/stream', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -267,6 +261,14 @@ export const api = {
       `/api/notebooks/${encodeURIComponent(notebookId)}/cells/${encodeURIComponent(cellId)}/outputs`,
       { method: 'DELETE' },
     ),
+  runCell: (notebookId: string, cellId: string, body: { timeout?: number } = {}) =>
+    request<CellRunOut>(
+      `/api/notebooks/${encodeURIComponent(notebookId)}/cells/${encodeURIComponent(cellId)}/run`,
+      {
+        method: 'POST',
+        body: JSON.stringify(body),
+      },
+    ),
   async streamCellRun(
     notebookId: string,
     cellId: string,
@@ -275,9 +277,7 @@ export const api = {
     signal?: AbortSignal,
   ): Promise<void> {
     const res = await fetch(
-      withMockParam(
-        `/api/notebooks/${encodeURIComponent(notebookId)}/cells/${encodeURIComponent(cellId)}/run/stream`,
-      ),
+      `/api/notebooks/${encodeURIComponent(notebookId)}/cells/${encodeURIComponent(cellId)}/run/stream`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -305,7 +305,7 @@ export const api = {
     signal?: AbortSignal,
   ): Promise<void> {
     const res = await fetch(
-      withMockParam(`/api/notebooks/${encodeURIComponent(notebookId)}/run/stream`),
+      `/api/notebooks/${encodeURIComponent(notebookId)}/run/stream`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -464,7 +464,7 @@ export const api = {
     request<WorkspaceTicketOut>('/api/workspace/tickets', { method: 'POST' }),
   listSandboxes: () => request<string[]>('/api/workspace/sandboxes'),
   upsertSandbox: (body: { sandbox: string; size: SandboxSize }) =>
-    request<void>('/api/workspace/sandboxes', {
+    request<NewSandboxOut>('/api/workspace/sandboxes', {
       method: 'POST',
       body: JSON.stringify(body),
     }),
@@ -483,7 +483,7 @@ export const api = {
       method: 'DELETE',
     }),
   getWorkspaceStats: () => request<WorkspaceStatOut[]>('/api/workspace/stats'),
-  listWorkspaceFiles: (sandbox: string, path = '/root') => {
+  listWorkspaceFiles: (sandbox: string, path = '.') => {
     const sp = new URLSearchParams({ sandbox, path });
     return request<string[]>(`/api/workspace/files?${sp.toString()}`);
   },
