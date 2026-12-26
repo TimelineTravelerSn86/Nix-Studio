@@ -1,12 +1,12 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { CheckCircle2, FlaskConical, AlertTriangle } from 'lucide-react';
-import { BUNDLED_HEALTH, FRIENDLY_COMPONENT_NAMES } from '@/content/public';
+import { CheckCircle2, AlertTriangle } from 'lucide-react';
+import { FRIENDLY_COMPONENT_NAMES } from '@/content/public';
 import { getServerEnv } from '@/lib/env';
 import type { HealthResponse } from '@/lib/api/types';
 import { StatusChip } from '@/components/ui/Primitives';
 
-export const revalidate = 30;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Status',
@@ -14,22 +14,26 @@ export const metadata: Metadata = {
   alternates: { canonical: '/status' },
 };
 
-async function fetchHealth(): Promise<{ health: HealthResponse; isPreview: boolean }> {
+async function fetchHealth(): Promise<
+  | { configured: false }
+  | { configured: true; health: HealthResponse }
+> {
   const env = getServerEnv();
   if (!env.BACKEND_URL) {
-    return { health: BUNDLED_HEALTH, isPreview: true };
+    return { configured: false };
   }
   try {
     const res = await fetch(`${env.BACKEND_URL.replace(/\/$/, '')}/health`, {
-      next: { revalidate: 30 },
+      cache: 'no-store',
     });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
     const data = (await res.json()) as HealthResponse;
-    return { health: data, isPreview: false };
+    return { configured: true, health: data };
   } catch {
     return {
+      configured: true,
       health: {
         status: 'degraded',
         state: 'unreachable',
@@ -37,53 +41,65 @@ async function fetchHealth(): Promise<{ health: HealthResponse; isPreview: boole
           'nixstudio.runner': { status: 'degraded', detail: 'Backend unreachable' },
         },
       },
-      isPreview: false,
     };
   }
 }
 
 export default async function StatusPage() {
-  const { health, isPreview } = await fetchHealth();
+  const result = await fetchHealth();
 
+  if (!result.configured) {
+    return (
+      <div className="mx-auto max-w-[820px] px-4 sm:px-6 py-12 space-y-8">
+        <header className="space-y-3 border-b border-border pb-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-text">
+              Status
+            </h1>
+            <StatusChip tone="warning">Back end not configured</StatusChip>
+          </div>
+          <p className="text-base text-muted">
+            Current component state reported by this deployment.
+          </p>
+        </header>
+
+        <div
+          role="alert"
+          className="rounded-[12px] border border-warning/40 bg-surface p-5 flex items-start gap-3"
+        >
+          <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <h2 className="font-display text-lg font-bold text-text">
+              Back end not configured
+            </h2>
+            <p className="text-sm text-muted">
+              Set <code className="font-mono text-xs text-text">BACKEND_URL</code> to display live
+              component health from the Nix Studio server.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const { health } = result;
   const entries = Object.entries(health.components ?? {});
   const degradedKeys = entries
     .filter(([, comp]) => comp.status !== 'ok')
     .map(([key]) => key);
 
-  const onlyRunnerDegraded =
-    degradedKeys.length === 1 && degradedKeys[0] === 'nixstudio.runner';
-
   return (
     <div className="mx-auto max-w-[820px] px-4 sm:px-6 py-12 space-y-8">
       <header className="space-y-3 border-b border-border pb-6">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-text">
-            Status
-          </h1>
-          {isPreview && (
-            <StatusChip tone="violet">Preview data</StatusChip>
-          )}
-        </div>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-text">
+          Status
+        </h1>
         <p className="text-base text-muted">
-          Current component state reported by this deployment. Refreshes every 30 seconds.
+          Current component state reported by this deployment.
         </p>
       </header>
 
-      {/* Overall state banner */}
-      {onlyRunnerDegraded ? (
-        <div className="rounded-[12px] border border-violet/40 bg-surface p-5 flex items-start gap-3">
-          <FlaskConical className="h-5 w-5 text-violet shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <h2 className="font-display text-lg font-bold text-text">
-              Simulated mode: Nix is not installed on this server
-            </h2>
-            <p className="text-sm text-muted">
-              This is not an outage. Prepared examples, closure analysis of pasted data,
-              diffs and the simulated terminal are operating normally.
-            </p>
-          </div>
-        </div>
-      ) : degradedKeys.length === 0 ? (
+      {degradedKeys.length === 0 ? (
         <div className="rounded-[12px] border border-success/40 bg-surface p-5 flex items-start gap-3">
           <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" />
           <div className="space-y-1">
@@ -114,17 +130,14 @@ export default async function StatusPage() {
         {entries.map(([key, comp]) => {
           const friendlyName = FRIENDLY_COMPONENT_NAMES[key] ?? key;
           const isOk = comp.status === 'ok';
-          const isSimulatedRunner = key === 'nixstudio.runner' && !isOk;
           return (
             <div
               key={key}
               className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
             >
               <span className="text-sm font-medium text-text">{friendlyName}</span>
-              <StatusChip
-                tone={isOk ? 'success' : isSimulatedRunner ? 'violet' : 'warning'}
-              >
-                {isOk ? 'Operational' : isSimulatedRunner ? 'Simulated' : 'Degraded'}
+              <StatusChip tone={isOk ? 'success' : 'warning'}>
+                {isOk ? 'Operational' : 'Degraded'}
               </StatusChip>
             </div>
           );
