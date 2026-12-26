@@ -1,7 +1,9 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { SignInView } from '@/features/auth/SignInView';
-import { siteConfig } from '@/content/site';
+import { getServerEnv } from '@/lib/env';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Sign in',
@@ -10,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function SignInPage() {
+  const { backendConfigured } = getServerEnv();
   return (
     <Suspense
       fallback={
@@ -18,7 +21,7 @@ export default function SignInPage() {
         </div>
       }
     >
-      <SignInView isMockMode={siteConfig.isMockMode} />
+      <SignInView backendConfigured={backendConfigured} />
     </Suspense>
   );
 }
