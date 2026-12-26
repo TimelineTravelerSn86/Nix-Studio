@@ -30,8 +30,8 @@ export default function AboutPage() {
         <p>
           Nix Studio brings those mechanics into the open: executable notebooks for trying
           expressions, a layered closure graph for answering why a package is present, a
-          derivation and closure diff tool for spotting what triggered a rebuild, and a
-          simulated terminal for safe practice.
+          derivation and closure diff tool for spotting what triggered a rebuild, and persistent
+          Nix sandbox terminals for signed-in accounts.
         </p>
       </section>
 
