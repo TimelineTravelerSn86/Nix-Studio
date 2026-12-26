@@ -8,6 +8,7 @@ import { api } from '@/lib/api/client';
 import { Button, Input, Skeleton } from '@/components/ui/Primitives';
 import {
   DEFAULT_INSTALLABLE,
+  INSTALLABLE_QUICK_PICKS,
   getWorkspaceErrorInfo,
   resolveInstallable,
   serializeBuildData,
@@ -171,7 +172,7 @@ export function WorkspaceBuildPicker({
               void handleLoad();
             }
           }}
-          placeholder={DEFAULT_INSTALLABLE}
+          placeholder="./result or path:/root/project#default"
           disabled={fetching || disabled}
           className={`font-mono text-xs ${compact ? 'flex-1 min-w-[120px]' : 'flex-1 min-w-[180px]'}`}
         />
@@ -184,6 +185,34 @@ export function WorkspaceBuildPicker({
         >
           {fetching ? 'Loading build...' : label}
         </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+        <span>Quick picks:</span>
+        {INSTALLABLE_QUICK_PICKS.map((pick) => {
+          const isSelected = installable.trim() === pick.value;
+          return (
+            <button
+              key={pick.value}
+              type="button"
+              disabled={fetching || disabled}
+              onClick={() => {
+                setInstallable(pick.value);
+                setActionError(null);
+              }}
+              className={`rounded-[6px] border px-2 py-0.5 transition-colors cursor-pointer disabled:opacity-50 ${
+                isSelected
+                  ? 'border-brand bg-brand/10 text-brand'
+                  : 'border-border bg-surface text-muted hover:text-text hover:bg-raised'
+              }`}
+            >
+              <code className="font-mono">{pick.value}</code> ({pick.label})
+            </button>
+          );
+        })}
+        <span className="hidden sm:inline">
+          · Also accepts flake references like <code className="font-mono">path:/root/project#default</code>
+        </span>
       </div>
 
       {actionError && (
