@@ -69,8 +69,8 @@ export default function StudioHomePage() {
           </h1>
           <p className="mt-1 text-sm text-muted">
             {isMember
-              ? 'Pick up a notebook, inspect a dependency closure, or open a live Nix sandbox terminal.'
-              : 'Pick up a notebook, inspect a dependency closure, or practise in the simulated shell.'}
+              ? 'Same result every time, and see why. Pick up a notebook, inspect a dependency closure, or open a live Nix sandbox terminal.'
+              : 'Same result every time, and see why. Demo notebook cells are simulated; sign in with GitHub or Google for real Nix sandboxes.'}
           </p>
         </div>
         {isFirstTime ? (
@@ -98,7 +98,7 @@ export default function StudioHomePage() {
           <BookOpen className="h-5 w-5 text-brand mb-3" strokeWidth={1.75} />
           <div className="font-display font-bold text-text">New notebook</div>
           <p className="mt-1 text-xs text-muted">
-            Nix, Bash and Markdown cells with live streamed output.
+            Nix, Bash and Markdown cells with shared definitions and nixpkgs pinning.
           </p>
         </button>
 
@@ -211,15 +211,15 @@ export default function StudioHomePage() {
             </StatusChip>
           ) : (
             <StatusChip tone="violet" icon={<FlaskConical className="h-3 w-3" />}>
-              Simulated runner
+              Simulated (demo)
             </StatusChip>
           )}
           <span>
-            {runner?.nix_available
-              ? 'Cells evaluate using Nix on this server.'
-              : isMember
-                ? 'Signed-in workspace sandboxes run real Nix.'
-                : 'Nix is not installed on this server; only prepared examples answer.'}
+            {isMember
+              ? 'Signed-in workspace sandboxes run real Nix.'
+              : runner?.nix_available
+                ? 'Cells evaluate using Nix on this server.'
+                : 'Demo account notebook cells are simulated. Demo accounts cannot use workspaces.'}
           </span>
         </div>
         <Link href="/status" className="text-link hover:underline">
