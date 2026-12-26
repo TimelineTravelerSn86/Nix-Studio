@@ -1,7 +1,9 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { StudioShell } from '@/components/shell/StudioShell';
-import { siteConfig } from '@/content/site';
+import { getServerEnv } from '@/lib/env';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Studio',
@@ -9,5 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
-  return <StudioShell isMockMode={siteConfig.isMockMode}>{children}</StudioShell>;
+  const { backendConfigured } = getServerEnv();
+  return <StudioShell backendConfigured={backendConfigured}>{children}</StudioShell>;
 }
