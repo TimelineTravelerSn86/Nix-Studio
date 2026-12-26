@@ -1,4 +1,4 @@
-// Exact API types derived from spec/nixstudio-openapi.json and lib/mock/nixstudio-fixtures.json
+// Exact API types derived from openapi.json
 
 export type CellType = 'markdown' | 'nix' | 'bash';
 export type CellKind = 'nix' | 'bash';
@@ -517,7 +517,6 @@ export interface WorkspaceStatOut {
   memory: string;
   memory_percent: string;
   processes: string;
-  disk?: string;
 }
 
 export interface WorkspaceFileOut {
@@ -525,6 +524,17 @@ export interface WorkspaceFileOut {
   content: string;
 }
 
+export interface CellRunOut {
+  cell: CellOut;
+  execution: ExecutionOut;
+  stored: boolean;
+}
+
+export interface NewSandboxOut {
+  sandbox: string;
+  size: SandboxSize;
+}
+
 export interface WorkspaceBuildDataOut {
-  data: unknown;
+  data: string;
 }
