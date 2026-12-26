@@ -21,7 +21,6 @@ import {
   MoreHorizontal,
   Play,
   Plus,
-  Square,
   Trash2,
   Cpu,
   Clock,
@@ -31,15 +30,25 @@ import { api } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
 import {
   Button,
+  CopyButton,
   ErrorState,
   Input,
   Skeleton,
   StatusChip,
 } from '@/components/ui/Primitives';
 import { SafeMarkdown } from '@/components/ui/SafeMarkdown';
+import { NixpkgsLockControl } from '@/components/notebooks/NixpkgsLockControl';
 import { formatDurationMs } from '@/lib/format/format';
+import {
+  extractDefinitionNames,
+  findNotebookNixpkgsLock,
+  formatElapsedMs,
+  isDefinitionsCell,
+  removeNotebookNixpkgsLock,
+  setNotebookNixpkgsLock,
+} from '@/lib/notebooks/nixCells';
 import { useFeedback } from '@/components/providers/Providers';
-import type { CellOut, CellType, NotebookOut, OutputOut } from '@/lib/api/types';
+import type { CellOut, CellType, NotebookOut } from '@/lib/api/types';
 
 const CodeCellEditor = dynamic(
   () => import('@/components/editor/CodeCellEditor').then((m) => m.CodeCellEditor),
@@ -68,6 +77,8 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
 
   // Run state
   const [runningCellIds, setRunningCellIds] = useState<Set<string>>(new Set());
+  const [runStartedAt, setRunStartedAt] = useState<Record<string, number>>({});
+  const [elapsedNow, setElapsedNow] = useState<number>(() => Date.now());
   const [runningAll, setRunningAll] = useState(false);
   const [stopOnError, setStopOnError] = useState(true);
   const [runSummary, setRunSummary] = useState<string | null>(null);
@@ -91,9 +102,6 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
   const dirtyCellsRef = useRef<Map<string, Partial<Pick<CellOut, 'source' | 'kind' | 'mode' | 'json_output'>>>>(new Map());
   const titleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirtyTitleRef = useRef<string | null>(null);
-  const runAbortRef = useRef<AbortController | null>(null);
-  const rafChunksRef = useRef<Map<string, OutputOut[]>>(new Map());
-  const rafScheduledRef = useRef<boolean>(false);
 
   const loadNotebook = useCallback(async () => {
     setLoadError(null);
@@ -166,6 +174,14 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     const t = setInterval(() => setRetryCountdown((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(t);
   }, [retryCountdown]);
+
+  // Live elapsed timer while any cell is running
+  const hasRunningCells = runningCellIds.size > 0;
+  useEffect(() => {
+    if (!hasRunningCells) return;
+    const t = setInterval(() => setElapsedNow(Date.now()), 100);
+    return () => clearInterval(t);
+  }, [hasRunningCells]);
 
   const conflictRef = useRef(false);
   const failedWritesRef = useRef(0);
@@ -253,13 +269,14 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     [enqueueWrite, notebookId],
   );
 
-  /** Saves everything pending. Resolves to false if anything could not be saved. */
+  /** Saves pending edits across ALL cells and title. Resolves to false if anything could not be saved. */
   const flushPendingEdits = useCallback(async (): Promise<boolean> => {
     const failedBefore = failedWritesRef.current;
-    // Writes already in flight may fail and hand their change back.
+    // Wait for any writes already in flight; they may fail and restore their pending changes.
     await queueRef.current;
     if (conflictRef.current) return false;
-    // Clear title debounce
+
+    // Clear title debounce and enqueue pending title save.
     if (titleTimerRef.current) {
       clearTimeout(titleTimerRef.current);
       titleTimerRef.current = null;
@@ -270,7 +287,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
       saveTitle(title);
     }
 
-    // Clear all cell debounces
+    // Clear ALL cell debounces and enqueue pending edits for EVERY dirty cell.
     for (const [, timer] of debounceTimersRef.current) {
       clearTimeout(timer);
     }
@@ -283,7 +300,12 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     }
 
     await queueRef.current;
-    return !conflictRef.current && failedWritesRef.current === failedBefore;
+    return (
+      !conflictRef.current &&
+      failedWritesRef.current === failedBefore &&
+      dirtyCellsRef.current.size === 0 &&
+      dirtyTitleRef.current === null
+    );
   }, [saveCell, saveTitle]);
 
   useEffect(() => {
@@ -378,38 +400,6 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     json_output: local.json_output,
   });
 
-  const flushRafOutput = useCallback(() => {
-    rafScheduledRef.current = false;
-    const batch = rafChunksRef.current;
-    if (batch.size === 0) return;
-    const snapshot = new Map(batch);
-    batch.clear();
-    setNotebook((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        cells: prev.cells.map((c) => {
-          const chunks = snapshot.get(c.id);
-          if (!chunks) return c;
-          return { ...c, outputs: [...c.outputs, ...chunks] };
-        }),
-      };
-    });
-  }, []);
-
-  const queueOutputChunk = useCallback(
-    (cellId: string, chunk: OutputOut) => {
-      const list = rafChunksRef.current.get(cellId) ?? [];
-      list.push(chunk);
-      rafChunksRef.current.set(cellId, list);
-      if (!rafScheduledRef.current) {
-        rafScheduledRef.current = true;
-        requestAnimationFrame(flushRafOutput);
-      }
-    },
-    [flushRafOutput],
-  );
-
   const handleRunCell = useCallback(
     async (cellId: string, selectNext = false) => {
       if (!notebook) return;
@@ -421,12 +411,13 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
       }
 
       if (!(await flushPendingEdits())) {
-        toast({ tone: 'danger', message: 'Not run: your latest changes are not saved yet.' });
+        toast({ tone: 'danger', message: 'Not run: could not save all pending cell changes.' });
         return;
       }
-      const ctrl = new AbortController();
-      runAbortRef.current = ctrl;
 
+      const startedAt = Date.now();
+      setElapsedNow(startedAt);
+      setRunStartedAt((prev) => ({ ...prev, [cellId]: startedAt }));
       setRunningCellIds((s) => new Set(s).add(cellId));
       setSkippedReasons((prev) => {
         const copy = { ...prev };
@@ -438,7 +429,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
         next.delete(cellId);
         return next;
       });
-      // Clear previous output before streaming
+      // Clear previous output while waiting for the completed run
       setNotebook((prev) =>
         prev
           ? {
@@ -447,42 +438,25 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
             }
           : prev,
       );
-      announce(`Running cell ${cell.kind}.`);
+      announce(`Running ${cell.kind} cell. Output appears when the cell finishes.`);
 
       try {
-        await api.streamCellRun(
-          notebookId,
-          cellId,
-          {},
-          (evt) => {
-            if (evt.event === 'output') {
-              queueOutputChunk(evt.data.cell_id, {
-                stream: evt.data.stream,
-                text: evt.data.text,
-              });
-            } else if (evt.event === 'finished') {
-              flushRafOutput();
-              setNotebook((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      cells: prev.cells.map((c) =>
-                        c.id === evt.data.cell_id ? keepLocalEdits(evt.data.cell, c) : c,
-                      ),
-                    }
-                  : prev,
-              );
-              if (!evt.data.stored) {
-                setNotStoredIds((s) => new Set(s).add(evt.data.cell_id));
+        const res = await api.runCell(notebookId, cellId, {});
+        setNotebook((prev) =>
+          prev
+            ? {
+                ...prev,
+                cells: prev.cells.map((c) =>
+                  c.id === cellId ? keepLocalEdits(res.cell, c) : c,
+                ),
               }
-              announce(
-                evt.data.execution.ok ? 'Cell finished successfully.' : 'Cell finished with errors.',
-              );
-            } else if (evt.event === 'error') {
-              toast({ tone: 'danger', message: evt.data.detail });
-            }
-          },
-          ctrl.signal,
+            : prev,
+        );
+        if (!res.stored) {
+          setNotStoredIds((s) => new Set(s).add(cellId));
+        }
+        announce(
+          res.execution.ok ? 'Cell finished successfully.' : 'Cell finished with errors.',
         );
         if (selectNext) {
           const idx = notebook.cells.findIndex((c) => c.id === cellId);
@@ -490,9 +464,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
           if (next) setSelectedCellId(next.id);
         }
       } catch (err) {
-        if (ctrl.signal.aborted) {
-          announce('Run stopped.');
-        } else if (isApiError(err) && err.status === 429) {
+        if (isApiError(err) && err.status === 429) {
           setRetryCountdown(err.retryAfter ?? 10);
           toast({ tone: 'danger', message: err.message });
         } else {
@@ -507,23 +479,26 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
           next.delete(cellId);
           return next;
         });
+        setRunStartedAt((prev) => {
+          const next = { ...prev };
+          delete next[cellId];
+          return next;
+        });
       }
     },
-    [announce, flushPendingEdits, flushRafOutput, isDemo, notebook, notebookId, queueOutputChunk, toast],
+    [announce, flushPendingEdits, isDemo, notebook, notebookId, toast],
   );
 
   const handleRunAll = async () => {
     if (!notebook) return;
     if (!(await flushPendingEdits())) {
-      toast({ tone: 'danger', message: 'Not run: your latest changes are not saved yet.' });
+      toast({ tone: 'danger', message: 'Not run: could not save all pending cell changes.' });
       return;
     }
-    const ctrl = new AbortController();
-    runAbortRef.current = ctrl;
     setRunningAll(true);
     setRunSummary(null);
     setSkippedReasons({});
-    announce('Running all code cells.');
+    announce('Running all code cells. Output appears when each cell finishes.');
 
     try {
       await api.streamNotebookRun(
@@ -531,6 +506,9 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
         { stop_on_error: stopOnError },
         (evt) => {
           if (evt.event === 'started') {
+            const startedAt = Date.now();
+            setElapsedNow(startedAt);
+            setRunStartedAt((prev) => ({ ...prev, [evt.data.cell_id]: startedAt }));
             setRunningCellIds((s) => new Set(s).add(evt.data.cell_id));
             setNotebook((prev) =>
               prev
@@ -542,16 +520,15 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                   }
                 : prev,
             );
-          } else if (evt.event === 'output') {
-            queueOutputChunk(evt.data.cell_id, {
-              stream: evt.data.stream,
-              text: evt.data.text,
-            });
           } else if (evt.event === 'finished') {
-            flushRafOutput();
             setRunningCellIds((s) => {
               const next = new Set(s);
               next.delete(evt.data.cell_id);
+              return next;
+            });
+            setRunStartedAt((prev) => {
+              const next = { ...prev };
+              delete next[evt.data.cell_id];
               return next;
             });
             setNotebook((prev) =>
@@ -578,13 +555,9 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
             toast({ tone: 'danger', message: evt.data.detail });
           }
         },
-        ctrl.signal,
       );
     } catch (err) {
-      if (ctrl.signal.aborted) {
-        setRunSummary('Stopped by user.');
-        announce('Run stopped.');
-      } else if (isApiError(err) && err.status === 429) {
+      if (isApiError(err) && err.status === 429) {
         setRetryCountdown(err.retryAfter ?? 10);
         toast({ tone: 'danger', message: err.message });
       } else {
@@ -596,11 +569,34 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     } finally {
       setRunningAll(false);
       setRunningCellIds(new Set());
+      setRunStartedAt({});
     }
   };
 
-  const handleStopRun = () => {
-    runAbortRef.current?.abort();
+  const handleSetNixpkgsPin = (rawRef: string): { error?: string } => {
+    if (!notebook) return { error: 'Notebook not loaded.' };
+    const result = setNotebookNixpkgsLock(notebook.cells, rawRef);
+    if ('error' in result) return { error: result.error };
+    for (const upd of result.updates) {
+      scheduleCellPatch(upd.id, { source: upd.source }, true);
+    }
+    toast({
+      tone: 'success',
+      message:
+        result.kind === 'commit'
+          ? `Pinned nixpkgs to locked commit ${result.ref.slice(0, 7)}.`
+          : `Pinned nixpkgs to branch ${result.ref} (moves over time).`,
+    });
+    return {};
+  };
+
+  const handleRemoveNixpkgsPin = () => {
+    if (!notebook) return;
+    const updates = removeNotebookNixpkgsLock(notebook.cells);
+    for (const upd of updates) {
+      scheduleCellPatch(upd.id, { source: upd.source }, true);
+    }
+    toast({ message: 'Removed nixpkgs pin.' });
   };
 
   const handleAddCell = useCallback(
@@ -959,6 +955,13 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <NixpkgsLockControl
+              lock={findNotebookNixpkgsLock(notebook.cells)}
+              hasNixCell={notebook.cells.some((c) => c.kind === 'nix')}
+              onSetPin={handleSetNixpkgsPin}
+              onRemovePin={handleRemoveNixpkgsPin}
+            />
+
             <label className="hidden md:inline-flex items-center gap-1.5 text-xs text-muted cursor-pointer">
               <input
                 type="checkbox"
@@ -969,22 +972,19 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
               Stop on error
             </label>
 
-            {runningAll || runningCellIds.size > 0 ? (
-              <Button variant="danger" size="sm" onClick={handleStopRun}>
-                <Square className="h-3.5 w-3.5" />
-                Stop
-              </Button>
-            ) : (
-              <Button
-                variant="primary"
-                size="sm"
-                disabled={retryCountdown > 0}
-                onClick={handleRunAll}
-              >
-                <Play className="h-3.5 w-3.5" />
-                {retryCountdown > 0 ? `Wait ${retryCountdown}s` : 'Run all'}
-              </Button>
-            )}
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={runningAll || runningCellIds.size > 0 || retryCountdown > 0}
+              onClick={handleRunAll}
+            >
+              <Play className="h-3.5 w-3.5" />
+              {runningAll || runningCellIds.size > 0
+                ? 'Running...'
+                : retryCountdown > 0
+                  ? `Wait ${retryCountdown}s`
+                  : 'Run all'}
+            </Button>
 
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
@@ -1157,15 +1157,18 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
             const isLongOutput = fullOutput.length > 1200 || fullOutput.split('\n').length > 24;
             const isExpanded = expandedOutputs.has(cell.id);
             const skippedReason = skippedReasons[cell.id];
+            const isDefsCell = cell.kind === 'nix' && isDefinitionsCell(cell.source);
+            const defNames = isDefsCell ? extractDefinitionNames(cell.source) : [];
+            const startedAt = runStartedAt[cell.id];
+            const elapsedLabel =
+              isRunning && startedAt !== undefined
+                ? formatElapsedMs(elapsedNow - startedAt)
+                : null;
 
             return (
               <article
                 key={cell.id}
                 id={`cell-${cell.id}`}
-                draggable
-                onDragStart={() => {
-                  dragCellIdRef.current = cell.id;
-                }}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => {
                   const fromId = dragCellIdRef.current;
@@ -1186,10 +1189,19 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                 {/* Cell header */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-raised/40 px-3 py-1.5 text-xs">
                   <div className="flex items-center gap-2">
-                    <GripVertical
-                      className="h-3.5 w-3.5 text-muted cursor-grab hidden sm:block"
-                      aria-hidden="true"
-                    />
+                    <span
+                      draggable
+                      title="Drag to reorder cell"
+                      aria-label={`Drag cell ${idx + 1} to reorder`}
+                      onDragStart={(e) => {
+                        dragCellIdRef.current = cell.id;
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', cell.id);
+                      }}
+                      className="hidden sm:inline-flex items-center cursor-grab active:cursor-grabbing text-muted hover:text-text"
+                    >
+                      <GripVertical className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
                     <span className="font-mono tabular-nums text-muted w-8">
                       [{cell.execution_count ?? ' '}]
                     </span>
@@ -1239,42 +1251,33 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                             JSON {cell.json_output ? 'on' : 'off'}
                           </button>
                         )}
+                        {isDefsCell && (
+                          <StatusChip
+                            tone="teal"
+                            title="Shared definitions available to every Nix cell in this notebook, in any order."
+                          >
+                            Definitions
+                          </StatusChip>
+                        )}
                       </>
                     )}
                   </div>
 
                   <div className="flex items-center gap-1">
                     {cell.kind !== 'markdown' && (
-                      <>
-                        {isRunning ? (
-                          <Button
-                            variant="danger"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleStopRun();
-                            }}
-                            className="h-7 px-2.5"
-                          >
-                            <Square className="h-3 w-3" />
-                            Stop
-                          </Button>
-                        ) : (
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            disabled={bashBlocked || retryCountdown > 0}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleRunCell(cell.id);
-                            }}
-                            className="h-7 px-2.5"
-                          >
-                            <Play className="h-3 w-3" />
-                            Run
-                          </Button>
-                        )}
-                      </>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={isRunning || runningAll || bashBlocked || retryCountdown > 0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleRunCell(cell.id);
+                        }}
+                        className="h-7 px-2.5"
+                      >
+                        <Play className="h-3 w-3" />
+                        {isRunning ? elapsedLabel ?? 'Running...' : 'Run'}
+                      </Button>
                     )}
                     {cell.kind === 'markdown' && (
                       <Button
@@ -1335,6 +1338,20 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                   </div>
                 </div>
 
+                {isDefsCell && defNames.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 border-b border-border bg-bg/60 px-3 py-1.5 text-[11px] text-muted">
+                    <span>Defines:</span>
+                    {defNames.map((name) => (
+                      <code
+                        key={name}
+                        className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-text"
+                      >
+                        {name}
+                      </code>
+                    ))}
+                  </div>
+                )}
+
                 {/* Cell body */}
                 {cell.kind === 'markdown' ? (
                   isEditingMd ? (
@@ -1393,21 +1410,28 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                   <div className="border-t border-border bg-bg px-3.5 py-2.5 space-y-2">
                     <div
                       dir="ltr"
-                      className={`font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words no-ligatures ${
+                      className={`font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words no-ligatures select-text cursor-text ${
                         isLongOutput && !isExpanded ? 'max-h-[260px] overflow-hidden' : ''
                       }`}
                     >
-                      {cell.outputs.length === 0 && isRunning && (
-                        <span className="text-muted">Running...</span>
+                      {isRunning ? (
+                        <div className="flex flex-wrap items-center gap-2 font-sans text-xs text-muted">
+                          <Clock className="h-3.5 w-3.5 text-brand animate-pulse shrink-0" />
+                          <span className="font-mono tabular-nums text-text">
+                            {elapsedLabel ?? '0.0 s'}
+                          </span>
+                          <span>Output appears when the cell finishes</span>
+                        </div>
+                      ) : (
+                        cell.outputs.map((out, oi) => (
+                          <span
+                            key={oi}
+                            className={out.stream === 'stderr' ? 'text-danger' : 'text-text'}
+                          >
+                            {out.text}
+                          </span>
+                        ))
                       )}
-                      {cell.outputs.map((out, oi) => (
-                        <span
-                          key={oi}
-                          className={out.stream === 'stderr' ? 'text-danger' : 'text-text'}
-                        >
-                          {out.text}
-                        </span>
-                      ))}
                     </div>
 
                     {isLongOutput && (
@@ -1444,41 +1468,56 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                       </div>
                     )}
 
-                    {cell.last_run && (
+                    {(cell.last_run || (!isRunning && fullOutput.length > 0)) && (
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-border/60 text-xs text-muted tabular-nums">
                         <div className="flex items-center gap-3">
-                          <span
-                            className={
-                              cell.last_run.ok ? 'text-success font-medium' : 'text-danger font-medium'
-                            }
-                          >
-                            exit {cell.last_run.exit_code ?? '—'}
-                          </span>
-                          <span>{formatDurationMs(cell.last_run.duration_ms)}</span>
-                          {cell.last_run.runner === 'simulated' ? (
-                            <StatusChip
-                              tone="violet"
-                              icon={<FlaskConical className="h-3 w-3" />}
-                              title="Executed by the simulated runner because Nix is not installed on this server."
-                            >
-                              Simulated
-                            </StatusChip>
-                          ) : (
-                            <StatusChip
-                              tone="success"
-                              icon={<Cpu className="h-3 w-3" />}
-                            >
-                              Nix
-                            </StatusChip>
+                          {cell.last_run && (
+                            <>
+                              <span
+                                className={
+                                  cell.last_run.ok ? 'text-success font-medium' : 'text-danger font-medium'
+                                }
+                              >
+                                exit {cell.last_run.exit_code ?? '—'}
+                              </span>
+                              <span>{formatDurationMs(cell.last_run.duration_ms)}</span>
+                              {cell.last_run.runner === 'simulated' ? (
+                                <StatusChip
+                                  tone="violet"
+                                  icon={<FlaskConical className="h-3 w-3" />}
+                                  title="Simulated output for a demo account."
+                                >
+                                  Simulated
+                                </StatusChip>
+                              ) : (
+                                <StatusChip
+                                  tone="success"
+                                  icon={<Cpu className="h-3 w-3" />}
+                                >
+                                  Nix
+                                </StatusChip>
+                              )}
+                            </>
                           )}
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleClearCellOutput(cell.id)}
-                          className="text-muted hover:text-text cursor-pointer"
-                        >
-                          Clear output
-                        </button>
+                        <div className="flex items-center gap-2">
+                          {!isRunning && fullOutput.length > 0 && (
+                            <CopyButton
+                              value={fullOutput}
+                              label="Copy output"
+                              className="h-7 px-2 text-xs text-muted hover:text-text"
+                            />
+                          )}
+                          {cell.last_run && (
+                            <button
+                              type="button"
+                              onClick={() => handleClearCellOutput(cell.id)}
+                              className="text-muted hover:text-text cursor-pointer"
+                            >
+                              Clear output
+                            </button>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>
