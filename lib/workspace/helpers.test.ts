@@ -107,9 +107,14 @@ test('classifies 403/401 as sign-in required and preserves 404/409 server messag
   );
 });
 
-test('defaults installable and serializes closure/derivation data', () => {
+test('defaults installable, keeps flake refs verbatim, and serializes closure/derivation data', () => {
   assert.equal(resolveInstallable(''), DEFAULT_INSTALLABLE);
   assert.equal(resolveInstallable('  .#default  '), '.#default');
+  assert.equal(
+    resolveInstallable('  path:/root/project#default  '),
+    'path:/root/project#default',
+  );
+  assert.equal(resolveInstallable('/root/.nix-profile'), '/root/.nix-profile');
   assert.equal(serializeBuildData('[{"path":"/nix/store/a"}]'), '[{"path":"/nix/store/a"}]');
   assert.ok(serializeBuildData([{ path: '/nix/store/a' }]).includes('"/nix/store/a"'));
 });
