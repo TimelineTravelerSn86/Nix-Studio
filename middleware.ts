@@ -11,9 +11,12 @@ export function middleware(request: NextRequest) {
     'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   );
 
-  // Strict CSP with frame-ancestors 'none' only when SITE_URL is explicitly configured
-  // so preview iframes continue to work in development/AI Studio.
+  // Strict CSP with frame-ancestors 'none' only in standalone production deployments
+  // when SITE_URL is set, so development and AI Studio preview iframes can load.
   const hasSiteUrl = Boolean(process.env.SITE_URL);
+  const isAiStudioPreview =
+    process.env.NODE_ENV !== 'production' ||
+    /https:\/\/ais-(dev|pre)-/.test(process.env.APP_URL ?? '');
   const cspParts = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -25,7 +28,7 @@ export function middleware(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
   ];
-  if (hasSiteUrl) {
+  if (hasSiteUrl && !isAiStudioPreview) {
     cspParts.push("frame-ancestors 'none'");
   }
   response.headers.set('Content-Security-Policy', cspParts.join('; '));
