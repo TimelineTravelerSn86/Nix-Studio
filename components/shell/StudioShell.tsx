@@ -47,10 +47,10 @@ const NAV_ITEMS = [
 
 export function StudioShell({
   children,
-  isMockMode,
+  backendConfigured,
 }: {
   children: React.ReactNode;
-  isMockMode: boolean;
+  backendConfigured: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -66,19 +66,22 @@ export function StudioShell({
     queryKey: ['auth', 'me'],
     queryFn: api.getMe,
     retry: false,
+    enabled: backendConfigured,
   });
 
   const runnerQuery = useQuery({
     queryKey: ['runner', 'status'],
     queryFn: api.getRunnerStatus,
     refetchInterval: 30_000,
+    enabled: backendConfigured,
   });
 
   useEffect(() => {
+    if (!backendConfigured) return;
     if (meQuery.error && isApiError(meQuery.error) && meQuery.error.status === 401) {
       router.replace(`/sign-in?next=${encodeURIComponent(pathname || '/app')}`);
     }
-  }, [meQuery.error, pathname, router]);
+  }, [backendConfigured, meQuery.error, pathname, router]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -136,6 +139,31 @@ export function StudioShell({
     NAV_ITEMS.find((item) =>
       item.exact ? pathname === item.href : pathname.startsWith(item.href),
     )?.label ?? 'Studio';
+
+  if (!backendConfigured) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-bg px-4">
+        <div
+          role="alert"
+          className="max-w-md rounded-[12px] border border-warning/50 bg-surface p-6 text-center space-y-3"
+        >
+          <StatusChip tone="warning">Back end not configured</StatusChip>
+          <h1 className="font-display text-xl font-bold text-text">
+            Back end not configured
+          </h1>
+          <p className="text-sm text-muted leading-relaxed">
+            Set <code className="font-mono text-xs text-text">BACKEND_URL</code> to connect Nix
+            Studio to its server.
+          </p>
+          <div className="pt-1">
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/">Back to home</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (meQuery.isLoading) {
     return (
@@ -307,16 +335,6 @@ export function StudioShell({
               </kbd>
             </button>
 
-            {isMockMode && (
-              <StatusChip
-                tone="violet"
-                title="Running against bundled fixture responses because BACKEND_URL is not configured."
-                className="hidden min-[440px]:inline-flex"
-              >
-                Preview data
-              </StatusChip>
-            )}
-
             {(runner || isMember) && (
               <Popover.Root>
                 <Popover.Trigger asChild>
@@ -345,11 +363,11 @@ export function StudioShell({
                       Code runner
                     </div>
                     <p className="text-muted leading-snug">
-                      {runner?.nix_available
-                        ? 'Real Nix evaluation is available on this server.'
-                        : isMember
-                          ? 'Your signed-in account runs real Nix inside your workspace sandboxes.'
-                          : 'Nix is not installed on this server. Only prepared examples answer.'}
+                      {isMember
+                        ? 'Your signed-in account runs real Nix inside your workspace sandboxes.'
+                        : runner?.nix_available
+                          ? 'Real Nix evaluation is available on this server.'
+                          : 'Demo account notebook cells are simulated. Demo accounts cannot use workspaces.'}
                     </p>
                     {runner && (
                       <dl className="grid grid-cols-2 gap-y-1.5 pt-2 border-t border-border tabular-nums">
