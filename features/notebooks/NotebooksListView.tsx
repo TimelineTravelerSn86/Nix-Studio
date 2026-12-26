@@ -175,7 +175,7 @@ export function NotebooksListView() {
             Notebooks
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Write Nix, Bash and Markdown cells with live output and revision tracking.
+            Write Nix, Bash and Markdown cells with shared definitions, saved output and revision tracking.
           </p>
         </div>
         <div className="flex items-center gap-2">
