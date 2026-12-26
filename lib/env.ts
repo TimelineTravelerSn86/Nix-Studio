@@ -8,13 +8,10 @@ const envSchema = z.object({
 export type ValidatedEnv = {
   BACKEND_URL: string | undefined;
   SITE_URL: string;
-  isMockMode: boolean;
+  backendConfigured: boolean;
 };
 
-let cached: ValidatedEnv | null = null;
-
 export function getServerEnv(): ValidatedEnv {
-  if (cached) return cached;
   const parsed = envSchema.safeParse({
     BACKEND_URL: process.env.BACKEND_URL || undefined,
     SITE_URL: process.env.SITE_URL || undefined,
@@ -29,10 +26,9 @@ export function getServerEnv(): ValidatedEnv {
   const siteUrl =
     parsed.success && parsed.data.SITE_URL ? parsed.data.SITE_URL : 'http://localhost:3000';
 
-  cached = {
+  return {
     BACKEND_URL: backendUrl,
     SITE_URL: siteUrl,
-    isMockMode: !backendUrl,
+    backendConfigured: Boolean(backendUrl),
   };
-  return cached;
 }
