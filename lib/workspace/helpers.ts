@@ -3,6 +3,10 @@ import type { CellType, SandboxSize } from '@/lib/api/types';
 
 export const WORKSPACE_ROOT = '/root';
 export const DEFAULT_INSTALLABLE = './result';
+export const INSTALLABLE_QUICK_PICKS: { value: string; label: string }[] = [
+  { value: './result', label: 'last build' },
+  { value: '/root/.nix-profile', label: 'everything I installed' },
+];
 export const SANDBOX_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$/;
 
 export const SANDBOX_SIZES: {
