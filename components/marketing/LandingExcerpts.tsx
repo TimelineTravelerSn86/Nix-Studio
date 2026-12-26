@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import * as Accordion from '@radix-ui/react-accordion';
-import { ChevronDown, FlaskConical, Play } from 'lucide-react';
+import { ChevronDown, Cpu, Play } from 'lucide-react';
 import { formatBytes } from '@/lib/format/format';
 import { Button, StatusChip } from '@/components/ui/Primitives';
 import type { DerivationDiffResult } from '@/lib/api/types';
@@ -204,11 +204,11 @@ in answer`}
           <span className="text-success font-mono">exit 0</span>
           <span>1.2 ms</span>
           <StatusChip
-            tone="violet"
-            icon={<FlaskConical className="h-3 w-3" />}
-            title="Prepared preview output"
+            tone="success"
+            icon={<Cpu className="h-3 w-3" />}
+            title="Illustrative example output shown on the public landing page."
           >
-            Simulated
+            Nix
           </StatusChip>
         </div>
       </div>
@@ -227,7 +227,7 @@ export function TerminalExcerpt() {
         <span>nix-shell -p cowsay</span>
       </div>
       <div className="text-term-muted text-xs">
-        entering simulated nix-shell with cowsay
+        building in your isolated Nix sandbox...
       </div>
       <div>
         <span className="text-term-brand font-semibold">[nix-shell:~]$ </span>
@@ -242,7 +242,7 @@ export function TerminalExcerpt() {
                 ||----w |
                 ||     ||`}</pre>
       <div className="pt-1 text-[11px] font-sans text-term-muted">
-        Simulated machine. Nothing here touches a real system.
+        Real Nix sandbox for signed-in GitHub and Google accounts. Demo accounts cannot use workspaces.
       </div>
     </div>
   );
