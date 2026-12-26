@@ -43,12 +43,7 @@ export function TerminalView() {
   const autoOpenedRef = useRef(false);
 
   const [selectedSandbox, setSelectedSandbox] = useState<string>('');
-  const [activeSessionId, setActiveSessionId] = useState<string | null>(() =>
-    typeof window === 'undefined' ? null : sessionStorage.getItem('nix-session'),
-  );
-  useEffect(() => {
-    if (activeSessionId) sessionStorage.setItem('nix-session', activeSessionId);
-  }, [activeSessionId]);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [conn, setConn] = useState<{
     key: string;
@@ -230,7 +225,7 @@ export function TerminalView() {
     if (!activeSession || !connectionKey) return;
     const sessionId = activeSession.id;
     let closed = false;
-    let cleanup = () => { };
+    let cleanup = () => {};
 
     (async () => {
       const [{ Terminal }, { FitAddon }] = await Promise.all([
@@ -556,10 +551,11 @@ export function TerminalView() {
                 return (
                   <div
                     key={session.id}
-                    className={`flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-xs font-mono transition-colors ${selected
+                    className={`flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-xs font-mono transition-colors ${
+                      selected
                         ? 'bg-term-bg text-term-brand border border-term-border'
                         : 'text-term-muted hover:text-term-text border border-transparent'
-                      }`}
+                    }`}
                   >
                     <button
                       type="button"
