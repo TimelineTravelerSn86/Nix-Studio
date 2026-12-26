@@ -1,25 +1,3 @@
-import fixtures from '@/lib/mock/nixstudio-fixtures.json';
-import type { ClosureOut, DerivationDiffResult, EntryOut, HealthResponse } from '@/lib/api/types';
-
-// Bundled read-only catalog snapshot (public pages never call /api/*)
-const rawCatalogEntries = (fixtures.catalog_entries ?? {}) as Record<string, EntryOut>;
-
-export const BUNDLED_CATALOG: EntryOut[] = Object.values(rawCatalogEntries);
-
-export function getBundledCatalogEntry(id: string): EntryOut | undefined {
-  return rawCatalogEntries[id];
-}
-
-// Bundled sample:python closure for the interactive landing hero
-export const PYTHON_CLOSURE_SAMPLE = (fixtures.closure_samples as unknown as Record<string, ClosureOut>)
-  .python;
-
-// Bundled derivation diff excerpt for the landing page
-export const GLIBC_DIFF_EXCERPT = fixtures.diff_derivations.response as unknown as DerivationDiffResult;
-
-// Bundled health snapshot used only by /status in mock mode
-export const BUNDLED_HEALTH = fixtures.health.response as unknown as HealthResponse;
-
 // Friendly component labels for /status (never expose internal paths, data or counts)
 export const FRIENDLY_COMPONENT_NAMES: Record<string, string> = {
   'arche.settings': 'Configuration',
@@ -34,7 +12,7 @@ export const FRIENDLY_COMPONENT_NAMES: Record<string, string> = {
   'nixstudio.closure': 'Closure analyser',
   'nixstudio.diff': 'Build diff',
   'nixstudio.catalog': 'Example catalog',
-  'nixstudio.terminal': 'Simulated terminal',
+  'nixstudio.terminal': 'Workspace terminal',
   'nixstudio.auth': 'Authentication',
 };
 
@@ -68,7 +46,7 @@ export const ARCHE_PRINCIPLES: ArchePrinciple[] = [
   {
     code: 'P5',
     title: 'Degrade, do not collapse.',
-    description: 'When Nix is missing on a server, runs clearly shift to simulated mode while the rest stays usable.',
+    description: 'Signed-in accounts run real Nix in isolated sandboxes; demo accounts fall back clearly to simulated cell evaluation without workspace access.',
   },
   {
     code: 'P6',
@@ -112,16 +90,16 @@ export const CHANGELOG_MILESTONES: { title: string; detail: string }[] = [
     detail: 'Added session authentication, expiring demo accounts and scoped personal API tokens.',
   },
   {
-    title: 'Catalog and simulated terminal',
-    detail: 'Shipped 13 curated Nix examples and a 36-command simulated NixOS terminal with generations.',
+    title: 'Catalog and workspace terminal',
+    detail: 'Shipped 13 curated Nix examples and persistent sandboxed terminal sessions for signed-in accounts.',
   },
   {
     title: 'Closures and diffs',
     detail: 'Built dependency graph layering, shortest why-chains, weight breakdowns and derivation/closure diffs.',
   },
   {
-    title: 'Live output',
-    detail: 'Streamed cell and notebook execution events line by line over Server-Sent Events.',
+    title: 'Saved cell runs',
+    detail: 'Added cell and notebook execution that stores outputs and timing when each cell finishes.',
   },
   {
     title: 'Notebooks',
@@ -140,15 +118,15 @@ export const LANDING_FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Can I run my own Nix code?',
-    a: 'Yes, when the server has Nix installed. On a server without it, runs are simulated and only the prepared examples answer. Every result is labelled.',
+    a: 'Yes. Signed-in Google or GitHub accounts run real Nix in their own sandbox. Demo accounts are simulated and cannot use workspaces.',
   },
   {
     q: 'Is the terminal a real machine?',
-    a: 'No. It is a simulation built for practice. Nothing you type reaches a real system.',
+    a: 'Yes, for signed-in Google or GitHub accounts. Each account gets isolated Nix sandboxes whose sessions survive tab changes and server restarts. Demo accounts cannot use workspaces.',
   },
   {
     q: 'Can I run Bash cells?',
-    a: 'Signed-in accounts can. Whether they run for real or are simulated depends on the server. Demo accounts cannot.',
+    a: 'Signed-in accounts can run Bash cells inside their workspace. Demo accounts cannot.',
   },
   {
     q: 'What happens to demo data?',
@@ -186,15 +164,15 @@ export const DOC_ARTICLES: DocArticle[] = [
         heading: 'What you need',
         paragraphs: [
           'You only need a web browser. Nix Studio runs evaluations and analyses on the server, so nothing needs to be installed on your computer.',
-          'When a server does not have Nix installed, it runs in simulated mode and labels every output clearly. You can still browse all 13 examples, inspect built-in closure graphs, compare derivations and practise in the simulated terminal.',
+          'Signed-in Google or GitHub accounts run real Nix in their own sandbox for terminal sessions, notebook cells, files and builds.',
         ],
       },
       {
         id: 'demo-accounts',
         heading: 'Using a demo account',
         paragraphs: [
-          'Choose "Start a demo" on the sign-in screen to open a temporary workspace with no email required. Demo accounts expire automatically (after one day by default), erasing notebooks and terminal sessions when they end.',
-          'Demo accounts can run Nix cells and use all analysis tools. Bash cells and API tokens require a signed-in member account.',
+          'Choose "Start a demo" on the sign-in screen to open a temporary workspace with no email required. Demo accounts expire automatically (after one day by default), erasing their notebooks when they end.',
+          'Demo account notebook cells are simulated and demo accounts cannot use workspace sandboxes, terminals, Bash cells or API tokens.',
         ],
       },
       {
@@ -223,8 +201,8 @@ export const DOC_ARTICLES: DocArticle[] = [
         id: 'autosave-revisions',
         heading: 'Revisions and conflict protection',
         paragraphs: [
-          'Every edit debounces for 700 ms and sends sequentially through a single write queue using the latest notebook revision. If another tab or script edits the same notebook, the server responds with HTTP 409 and the editor lets you choose "Keep mine" or "Use theirs".',
-          'Running a cell always flushes pending edits first so the runner executes exactly what you see on screen.',
+          'A Nix cell that starts with `name =` or `inherit` defines shared names available to every Nix cell in the notebook, in any order. Add `# nixpkgs: <40-character commit or nixos-YY.MM>` to pin the whole notebook.',
+          'Before running any cell, the editor saves pending edits across all cells and waits for confirmation so the server reads the latest definitions. Output appears when the cell finishes.',
         ],
       },
       {
@@ -292,22 +270,22 @@ export const DOC_ARTICLES: DocArticle[] = [
   },
   {
     slug: 'simulated-terminal',
-    title: 'The simulated terminal',
-    summary: 'Practise Nix and NixOS commands, generations and rollback with zero risk.',
+    title: 'Workspace terminal',
+    summary: 'Open persistent Nix sandbox sessions, manage files under /root, and inspect your own builds.',
     sections: [
       {
-        id: 'what-it-simulates',
-        heading: 'What it simulates',
+        id: 'sandbox-sessions',
+        heading: 'Real Nix sandboxes',
         paragraphs: [
-          'The terminal provides a safe, in-memory simulated NixOS machine with 36 commands grouped under shell, text, nix and nixos. It supports up to 8 concurrent session tabs with custom hostnames, command history (Up/Down), Tab completion, `Ctrl+L` to clear the view and `Ctrl+C` to clear the line.',
-          'You can install packages with `nix-env -iA nixos.hello`, enter temporary shells with `nix-shell -p cowsay`, try `nix repl`, and run `sudo nixos-rebuild switch` to create new generations.',
+          'Signed-in Google or GitHub users run real Nix inside isolated sandboxes. Terminal sessions connect over WebSocket and survive tab changes and server restarts.',
+          'Demo accounts cannot use workspaces (the server responds with HTTP 403). Sign in with GitHub or Google to open sandboxes, edit files under `/root`, or analyse `./result` and `/root/.nix-profile`.',
         ],
       },
       {
         id: 'honest-label',
-        heading: 'Nothing leaves the simulation',
+        heading: 'Build inspection',
         paragraphs: [
-          'The terminal never executes on a real operating system or touches a real Nix store. Standard error appears in muted text for normal Nix progress output and in red only when a command fails with a non-zero exit code.',
+          'Use "Analyse my build" on Closures or Diff to extract closure or derivation JSON directly from `./result`, `/root/.nix-profile`, or a flake reference such as `path:/root/project#default`.',
         ],
       },
     ],
@@ -351,7 +329,7 @@ export const DOC_ARTICLES: DocArticle[] = [
         id: 'env-vars',
         heading: 'Environment variables',
         paragraphs: [
-          'The frontend reads two optional server variables: `BACKEND_URL` points to the running Nix Studio API (when unset, mock preview mode runs automatically), and `SITE_URL` sets the public canonical URL and enables strict `frame-ancestors \'none\'` CSP headers.',
+          'The frontend reads two optional server variables: `BACKEND_URL` points to the running Nix Studio API (when unset, pages show "Back end not configured"), and `SITE_URL` sets the public canonical URL and enables strict `frame-ancestors \'none\'` CSP headers.',
         ],
         code: {
           language: 'bash',
@@ -377,7 +355,7 @@ ARCHE_AUTH_FRONTEND_URL=https://nixstudio.example`,
         id: 'proxy-rules',
         heading: 'Reverse proxy notes',
         paragraphs: [
-          'Route `/api/*` straight to the backend service without response buffering so Server-Sent Events stream line by line, allow request bodies up to 35 MB for closure uploads, set proxy timeouts above 60 s, and block public access to `/health*` and `/metrics` if you prefer not to expose them directly.',
+          'Route `/api/*` straight to the backend service without response buffering, allow WebSocket upgrades for `/api/workspace/terminal`, allow request bodies up to 35 MB for closure uploads, set proxy timeouts above 60 s, and block public access to `/health*` and `/metrics` if you prefer not to expose them directly.',
         ],
       },
     ],
