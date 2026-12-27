@@ -473,10 +473,10 @@ export const api = {
       method: 'DELETE',
     }),
   listWorkspaceSessions: () => request<WorkspaceSessionOut[]>('/api/workspace/sessions'),
-  createWorkspaceSession: (sandbox: string) =>
+  createWorkspaceSession: (sandbox: string, notebook?: string) =>
     request<WorkspaceSessionOut>('/api/workspace/sessions', {
       method: 'POST',
-      body: JSON.stringify({ sandbox }),
+      body: JSON.stringify({ sandbox, notebook }),
     }),
   deleteWorkspaceSession: (id: string) =>
     request<void>(`/api/workspace/sessions/${encodeURIComponent(id)}`, {

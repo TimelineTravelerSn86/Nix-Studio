@@ -203,7 +203,7 @@
                 ],
                 "responses": {
                     "303": {
-                        "description": "Redirects to the front end, with ?auth_error=\u2026 on failure."
+                        "description": "Redirects to the front end, with ?auth_error=… on failure."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -2888,6 +2888,509 @@
                     }
                 }
             }
+        },
+        "/api/workspace/tickets": {
+            "post": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Create Ticket",
+                "operationId": "create_ticket_api_workspace_tickets_post",
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    },
+                                    "type": "object",
+                                    "title": "Response Create Ticket Api Workspace Tickets Post"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/workspace/sandboxes": {
+            "get": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "List Sandboxes",
+                "operationId": "list_sandboxes_api_workspace_sandboxes_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "type": "array",
+                                    "title": "Response List Sandboxes Api Workspace Sandboxes Get"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Create Sandbox",
+                "operationId": "create_sandbox_api_workspace_sandboxes_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewSandbox"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NewSandbox"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/workspace/sandboxes/{name}": {
+            "delete": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Delete Sandbox",
+                "operationId": "delete_sandbox_api_workspace_sandboxes__name__delete",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Name"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/workspace/sessions": {
+            "get": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "List Sessions",
+                "operationId": "list_sessions_api_workspace_sessions_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "type": "object"
+                                    },
+                                    "type": "array",
+                                    "title": "Response List Sessions Api Workspace Sessions Get"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Open Session",
+                "operationId": "open_session_api_workspace_sessions_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewSession"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    },
+                                    "type": "object",
+                                    "title": "Response Open Session Api Workspace Sessions Post"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/workspace/sessions/{sid}": {
+            "delete": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Close Session",
+                "operationId": "close_session_api_workspace_sessions__sid__delete",
+                "parameters": [
+                    {
+                        "name": "sid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Sid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/workspace/stats": {
+            "get": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Stats",
+                "operationId": "stats_api_workspace_stats_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "type": "object"
+                                    },
+                                    "type": "array",
+                                    "title": "Response Stats Api Workspace Stats Get"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/workspace/files": {
+            "get": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "List Files",
+                "operationId": "list_files_api_workspace_files_get",
+                "parameters": [
+                    {
+                        "name": "path",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": ".",
+                            "title": "Path"
+                        }
+                    },
+                    {
+                        "name": "sandbox",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "main",
+                            "title": "Sandbox"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "title": "Response List Files Api Workspace Files Get"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/workspace/file": {
+            "get": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Read File",
+                "operationId": "read_file_api_workspace_file_get",
+                "parameters": [
+                    {
+                        "name": "path",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Path"
+                        }
+                    },
+                    {
+                        "name": "sandbox",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "main",
+                            "title": "Sandbox"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    },
+                                    "title": "Response Read File Api Workspace File Get"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Write File",
+                "operationId": "write_file_api_workspace_file_put",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FileBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/workspace/closure": {
+            "post": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Closure",
+                "description": "``nix path-info`` of a build, as the text the closure analyser accepts.",
+                "operationId": "closure_api_workspace_closure_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Installable"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    },
+                                    "type": "object",
+                                    "title": "Response Closure Api Workspace Closure Post"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/workspace/derivation": {
+            "post": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Derivation",
+                "description": "``nix derivation show``, as the text the diff accepts.",
+                "operationId": "derivation_api_workspace_derivation_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Installable"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    },
+                                    "type": "object",
+                                    "title": "Response Derivation Api Workspace Derivation Post"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
         }
     },
     "components": {
@@ -3266,6 +3769,11 @@
                         "additionalProperties": true,
                         "type": "object",
                         "title": "Metadata"
+                    },
+                    "stale": {
+                        "type": "boolean",
+                        "title": "Stale",
+                        "description": "The saved output was made from older inputs."
                     }
                 },
                 "type": "object",
@@ -3278,7 +3786,8 @@
                     "execution_count",
                     "outputs",
                     "last_run",
-                    "metadata"
+                    "metadata",
+                    "stale"
                 ],
                 "title": "CellOut"
             },
@@ -3424,13 +3933,22 @@
                                 "type": "null"
                             }
                         ]
+                    },
+                    "stale": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "title": "Stale",
+                        "description": "Cells whose saved output is now out of date."
                     }
                 },
                 "type": "object",
                 "required": [
                     "revision",
                     "updated_at",
-                    "cell"
+                    "cell",
+                    "stale"
                 ],
                 "title": "ChangeOut"
             },
@@ -4059,6 +4577,30 @@
                 ],
                 "title": "ExecutionOut"
             },
+            "FileBody": {
+                "properties": {
+                    "sandbox": {
+                        "type": "string",
+                        "title": "Sandbox",
+                        "default": "main"
+                    },
+                    "path": {
+                        "type": "string",
+                        "title": "Path"
+                    },
+                    "content": {
+                        "type": "string",
+                        "maxLength": 1000000,
+                        "title": "Content"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "path",
+                    "content"
+                ],
+                "title": "FileBody"
+            },
             "FormatOut": {
                 "properties": {
                     "name": {
@@ -4286,6 +4828,22 @@
                 ],
                 "title": "InjectionOut"
             },
+            "Installable": {
+                "properties": {
+                    "sandbox": {
+                        "type": "string",
+                        "title": "Sandbox",
+                        "default": "main"
+                    },
+                    "installable": {
+                        "type": "string",
+                        "title": "Installable",
+                        "default": "./result"
+                    }
+                },
+                "type": "object",
+                "title": "Installable"
+            },
             "LastRunOut": {
                 "properties": {
                     "runner": {
@@ -4439,6 +4997,49 @@
                 ],
                 "title": "Needs",
                 "description": "What an entry needs from the machine that runs it."
+            },
+            "NewSandbox": {
+                "properties": {
+                    "sandbox": {
+                        "type": "string",
+                        "title": "Sandbox",
+                        "default": "main"
+                    },
+                    "size": {
+                        "type": "string",
+                        "enum": [
+                            "small",
+                            "standard",
+                            "large"
+                        ],
+                        "title": "Size",
+                        "default": "standard"
+                    }
+                },
+                "type": "object",
+                "title": "NewSandbox"
+            },
+            "NewSession": {
+                "properties": {
+                    "sandbox": {
+                        "type": "string",
+                        "title": "Sandbox",
+                        "default": "main"
+                    },
+                    "notebook": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Notebook"
+                    }
+                },
+                "type": "object",
+                "title": "NewSession"
             },
             "NewTokenOut": {
                 "properties": {

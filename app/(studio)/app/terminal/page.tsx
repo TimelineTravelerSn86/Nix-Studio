@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import React, { Suspense } from 'react';
 import { TerminalView } from '@/features/terminal/TerminalView';
 
 export const metadata: Metadata = {
@@ -7,5 +8,14 @@ export const metadata: Metadata = {
 };
 
 export default function TerminalPage() {
-  return <TerminalView />;
+  // the view reads ?session= from the URL, which needs a Suspense boundary
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-[1200px] px-4 py-8 text-sm text-muted">Loading terminal...</div>
+      }
+    >
+      <TerminalView />
+    </Suspense>
+  );
 }

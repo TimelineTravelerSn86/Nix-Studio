@@ -130,6 +130,8 @@ export interface CellOut {
   outputs: OutputOut[];
   last_run: LastRunOut | null;
   metadata: Record<string, unknown>;
+  /** The saved output was made from older inputs. */
+  stale?: boolean;
 }
 
 export interface NotebookOut {
@@ -164,6 +166,8 @@ export interface ChangeOut {
   revision: number;
   updated_at: number;
   cell: CellOut | null;
+  /** Every cell whose saved output is now out of date. */
+  stale?: string[];
 }
 
 export interface ClearedOut {
@@ -509,6 +513,8 @@ export interface WorkspaceTicketOut {
 export interface WorkspaceSessionOut {
   id: string;
   sandbox: string;
+  /** Present when the terminal was opened with a notebook's nixpkgs lock. */
+  nixpkgs?: string;
 }
 
 export interface WorkspaceStatOut {

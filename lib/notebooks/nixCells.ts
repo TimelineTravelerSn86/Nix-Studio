@@ -16,13 +16,13 @@ export interface NixCellLike {
   source: string;
 }
 
-export const NIXPKGS_COMMIT_RE = /^[0-9a-f]{40}$/i;
+export const NIXPKGS_COMMIT_RE = /^[0-9a-f]{40}$/;
 export const NIXPKGS_BRANCH_RE = /^nixos-\d{2}\.\d{2}$/;
 export const NIXPKGS_LINE_RE = /^(\s*#\s*nixpkgs\s*:\s*)(\S+)(.*)$/;
 
 /**
- * Classifies a nixpkgs reference as a pinned 40-character commit SHA ("locked")
- * or a nixos-YY.MM branch ("moves over time"). Returns null if invalid.
+ * Classifies a nixpkgs reference as a 40-character commit, which locks, or a nixos-YY.MM
+ * branch, which the server refuses because it moves. Returns null if it is neither.
  */
 export function classifyNixpkgsRef(raw: string): NixpkgsRefKind | null {
   const ref = raw.trim();
@@ -32,8 +32,13 @@ export function classifyNixpkgsRef(raw: string): NixpkgsRefKind | null {
   return null;
 }
 
-export function describeNixpkgsRefKind(kind: NixpkgsRefKind): 'locked' | 'moves over time' {
-  return kind === 'commit' ? 'locked' : 'moves over time';
+export function describeNixpkgsRefKind(kind: NixpkgsRefKind): 'locked' | 'not a lock' {
+  return kind === 'commit' ? 'locked' : 'not a lock';
+}
+
+/** The command that prints the commit a branch is at now. */
+export function commitOfBranchCommand(branch: string): string {
+  return `git ls-remote https://github.com/NixOS/nixpkgs ${branch}`;
 }
 
 /**
@@ -68,19 +73,20 @@ export function stripNixpkgsLockLines(source: string): string {
 }
 
 /**
- * Sets `# nixpkgs: <ref>` as the first line of the first Nix cell, removing
+ * Sets `# nixpkgs: <commit>` as the first line of the first Nix cell, removing
  * any existing `# nixpkgs:` directive lines from all Nix cells.
  */
 export function setNotebookNixpkgsLock(
   cells: NixCellLike[],
   rawRef: string,
-): { updates: { id: string; source: string }[]; kind: NixpkgsRefKind; ref: string } | { error: string } {
-  const ref = rawRef.trim();
-  const kind = classifyNixpkgsRef(ref);
-  if (!kind) {
-    return {
-      error: 'Enter a 40-character commit hash or a branch name such as nixos-24.11.',
-    };
+): { updates: { id: string; source: string }[]; ref: string } | { error: string } {
+  const typed = rawRef.trim();
+  if (classifyNixpkgsRef(typed) === 'branch') {
+    return { error: `A branch moves. Get its commit with: ${commitOfBranchCommand(typed)}` };
+  }
+  const ref = typed.toLowerCase();
+  if (classifyNixpkgsRef(ref) !== 'commit') {
+    return { error: 'Enter a 40-character commit hash.' };
   }
   const firstNix = cells.find((c) => c.kind === 'nix');
   if (!firstNix) {
@@ -104,7 +110,7 @@ export function setNotebookNixpkgsLock(
     }
   }
 
-  return { updates, kind, ref };
+  return { updates, ref };
 }
 
 /**
