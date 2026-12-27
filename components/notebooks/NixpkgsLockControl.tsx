@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import { Lock, GitBranch, Trash2 } from 'lucide-react';
+import { Lock, TriangleAlert, Trash2, SquareTerminal } from 'lucide-react';
 import { Button, Input, StatusChip } from '@/components/ui/Primitives';
 import {
   classifyNixpkgsRef,
+  commitOfBranchCommand,
   describeNixpkgsRefKind,
   type NixpkgsLockInfo,
 } from '@/lib/notebooks/nixCells';
@@ -15,6 +16,8 @@ interface NixpkgsLockControlProps {
   hasNixCell: boolean;
   onSetPin: (ref: string) => { error?: string };
   onRemovePin: () => void;
+  /** Offered for a locked notebook to accounts that have a workspace. */
+  onOpenTerminal?: () => void;
 }
 
 export function NixpkgsLockControl({
@@ -22,6 +25,7 @@ export function NixpkgsLockControl({
   hasNixCell,
   onSetPin,
   onRemovePin,
+  onOpenTerminal,
 }: NixpkgsLockControlProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
@@ -35,7 +39,7 @@ export function NixpkgsLockControl({
     }
   };
 
-  const draftKind = classifyNixpkgsRef(draft);
+  const draftKind = classifyNixpkgsRef(draft.trim().toLowerCase());
   const lockLabel = lock ? describeNixpkgsRefKind(lock.kind) : null;
   const shortRef =
     lock && lock.kind === 'commit' ? `${lock.ref.slice(0, 7)}…` : lock?.ref;
@@ -72,7 +76,7 @@ export function NixpkgsLockControl({
           {lock?.kind === 'commit' ? (
             <Lock className="h-3.5 w-3.5 text-success shrink-0" />
           ) : lock?.kind === 'branch' ? (
-            <GitBranch className="h-3.5 w-3.5 text-warning shrink-0" />
+            <TriangleAlert className="h-3.5 w-3.5 text-warning shrink-0" />
           ) : (
             <Lock className="h-3.5 w-3.5 text-muted shrink-0" />
           )}
@@ -109,10 +113,32 @@ export function NixpkgsLockControl({
               )}
             </div>
             <p className="text-xs text-muted leading-relaxed">
-              Stored as <code className="font-mono text-text"># nixpkgs: &lt;ref&gt;</code> on the
-              first line of the first Nix cell. Applies to every Nix cell in this notebook.
+              Stored as <code className="font-mono text-text"># nixpkgs: &lt;commit&gt;</code> on
+              the first line of the first Nix cell. Applies to every Nix and Bash cell in this
+              notebook.
             </p>
+            {lock?.kind === 'branch' && (
+              <p role="alert" className="text-xs text-warning leading-relaxed">
+                This notebook names a branch, so its cells will not run. Replace it with a commit:{' '}
+                <code className="font-mono break-all">{commitOfBranchCommand(lock.ref)}</code>
+              </p>
+            )}
           </div>
+
+          {lock?.kind === 'commit' && onOpenTerminal && (
+            <Button
+              type="button"
+              variant="quiet"
+              size="sm"
+              onClick={() => {
+                setOpen(false);
+                onOpenTerminal();
+              }}
+            >
+              <SquareTerminal className="h-3.5 w-3.5" />
+              Open a terminal with this lock
+            </Button>
+          )}
 
           {!hasNixCell ? (
             <p className="rounded-[6px] border border-border bg-surface px-3 py-2 text-xs text-muted">
@@ -125,7 +151,7 @@ export function NixpkgsLockControl({
                   htmlFor="nixpkgs-lock-input"
                   className="block text-xs font-medium text-text"
                 >
-                  40-character commit or nixos-YY.MM branch
+                  40-character nixpkgs commit
                 </label>
                 <Input
                   id="nixpkgs-lock-input"
@@ -134,7 +160,7 @@ export function NixpkgsLockControl({
                     setDraft(e.target.value);
                     setErrorMsg(null);
                   }}
-                  placeholder="nixos-24.11 or 40-char commit SHA"
+                  placeholder="40-character commit SHA"
                   className="font-mono text-xs h-8"
                   autoComplete="off"
                   spellCheck={false}
@@ -147,12 +173,13 @@ export function NixpkgsLockControl({
                       </span>
                     ) : draftKind === 'branch' ? (
                       <span className="text-warning font-medium">
-                        Branch name (moves over time)
+                        A branch moves. Get its commit with{' '}
+                        <code className="font-mono break-all">
+                          {commitOfBranchCommand(draft.trim())}
+                        </code>
                       </span>
                     ) : (
-                      <span className="text-muted">
-                        Use a 40-character hex commit or nixos-YY.MM branch name.
-                      </span>
+                      <span className="text-muted">Use a 40-character hex commit.</span>
                     )}
                   </div>
                 )}

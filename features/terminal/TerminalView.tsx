@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -43,7 +44,11 @@ export function TerminalView() {
   const autoOpenedRef = useRef(false);
 
   const [selectedSandbox, setSelectedSandbox] = useState<string>('');
-  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  // a notebook opens its pinned terminal by linking to ?session=<id>
+  const searchParams = useSearchParams();
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(() =>
+    searchParams.get('session'),
+  );
   const [attempt, setAttempt] = useState(0);
   const [conn, setConn] = useState<{
     key: string;

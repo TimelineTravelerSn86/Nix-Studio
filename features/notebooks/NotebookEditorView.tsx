@@ -25,6 +25,7 @@ import {
   Cpu,
   Clock,
   GripVertical,
+  History,
 } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import { isApiError } from '@/lib/api/errors';
@@ -38,6 +39,8 @@ import {
 } from '@/components/ui/Primitives';
 import { SafeMarkdown } from '@/components/ui/SafeMarkdown';
 import { NixpkgsLockControl } from '@/components/notebooks/NixpkgsLockControl';
+import { markStale } from '@/lib/notebooks/stale';
+import { getWorkspaceErrorInfo } from '@/lib/workspace/helpers';
 import { formatDurationMs } from '@/lib/format/format';
 import {
   extractDefinitionNames,
@@ -246,16 +249,24 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     [announce, notebookId, toast],
   );
 
+  // every edit answers with the cells whose saved output it leaves out of date
+  const applyStale = useCallback((stale: string[] | undefined) => {
+    setNotebook((prev) => (prev ? { ...prev, cells: markStale(prev.cells, stale) } : prev));
+  }, []);
+
   const saveCell = useCallback(
     (cellId: string, payload: Partial<Pick<CellOut, 'source' | 'kind' | 'mode' | 'json_output'>>) =>
       enqueueWrite(
-        async (rev) =>
-          (await api.patchCell(notebookId, cellId, { ...payload, revision: rev })).revision,
+        async (rev) => {
+          const res = await api.patchCell(notebookId, cellId, { ...payload, revision: rev });
+          applyStale(res.stale);
+          return res.revision;
+        },
         () => {
           dirtyCellsRef.current.set(cellId, { ...payload, ...dirtyCellsRef.current.get(cellId) });
         },
       ),
-    [enqueueWrite, notebookId],
+    [applyStale, enqueueWrite, notebookId],
   );
 
   const saveTitle = useCallback(
@@ -582,12 +593,24 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
     }
     toast({
       tone: 'success',
-      message:
-        result.kind === 'commit'
-          ? `Pinned nixpkgs to locked commit ${result.ref.slice(0, 7)}.`
-          : `Pinned nixpkgs to branch ${result.ref} (moves over time).`,
+      message: `Pinned nixpkgs to commit ${result.ref.slice(0, 7)}.`,
     });
     return {};
+  };
+
+  const handleOpenPinnedTerminal = async () => {
+    // the terminal takes the lock from the saved notebook
+    if (!(await flushPendingEdits())) {
+      toast({ tone: 'danger', message: 'Not opened: could not save the pending changes.' });
+      return;
+    }
+    try {
+      const session = await api.createWorkspaceSession('main', notebookId);
+      queryClient.removeQueries({ queryKey: ['workspace', 'sessions'] });
+      router.push(`/app/terminal?session=${encodeURIComponent(session.id)}`);
+    } catch (err) {
+      toast({ tone: 'danger', message: getWorkspaceErrorInfo(err).message });
+    }
   };
 
   const handleRemoveNixpkgsPin = () => {
@@ -624,10 +647,11 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
             setEditingMarkdownIds((s) => new Set(s).add(added.id));
           }
         }
+        applyStale(res.stale);
         return res.revision;
       });
     },
-    [enqueueWrite, flushPendingEdits, notebook, notebookId],
+    [applyStale, enqueueWrite, flushPendingEdits, notebook, notebookId],
   );
 
   const handleDeleteCell = useCallback(
@@ -643,6 +667,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
       );
       enqueueWrite(async (rev) => {
         const res = await api.deleteCell(notebookId, cellId, rev);
+        applyStale(res.stale);
         toast({
           message: 'Cell deleted.',
           action: {
@@ -665,6 +690,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                     return { ...p, cells: nc, revision: addRes.revision };
                   });
                 }
+                applyStale(addRes.stale);
                 return addRes.revision;
               });
             },
@@ -673,7 +699,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
         return res.revision;
       });
     },
-    [enqueueWrite, flushPendingEdits, notebook, notebookId, toast],
+    [applyStale, enqueueWrite, flushPendingEdits, notebook, notebookId, toast],
   );
 
   const handleMoveCell = useCallback(
@@ -693,10 +719,11 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
       });
       enqueueWrite(async (rev) => {
         const res = await api.moveCell(notebookId, cellId, { index: newIndex, revision: rev });
+        applyStale(res.stale);
         return res.revision;
       });
     },
-    [enqueueWrite, flushPendingEdits, notebook, notebookId],
+    [applyStale, enqueueWrite, flushPendingEdits, notebook, notebookId],
   );
 
   const handleClearCellOutput = async (cellId: string) => {
@@ -960,6 +987,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
               hasNixCell={notebook.cells.some((c) => c.kind === 'nix')}
               onSetPin={handleSetNixpkgsPin}
               onRemovePin={handleRemoveNixpkgsPin}
+              onOpenTerminal={isDemo ? undefined : () => void handleOpenPinnedTerminal()}
             />
 
             <label className="hidden md:inline-flex items-center gap-1.5 text-xs text-muted cursor-pointer">
@@ -1408,11 +1436,18 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                 {/* Output area */}
                 {cell.kind !== 'markdown' && (cell.outputs.length > 0 || cell.last_run || isRunning) && (
                   <div className="border-t border-border bg-bg px-3.5 py-2.5 space-y-2">
+                    {cell.stale && !isRunning && (
+                      <p className="flex items-center gap-1.5 text-xs text-warning">
+                        <History className="h-3.5 w-3.5 shrink-0" />
+                        Out of date: this cell, a definition above it or the lock changed since it
+                        ran.
+                      </p>
+                    )}
                     <div
                       dir="ltr"
                       className={`font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words no-ligatures select-text cursor-text ${
                         isLongOutput && !isExpanded ? 'max-h-[260px] overflow-hidden' : ''
-                      }`}
+                      } ${cell.stale && !isRunning ? 'opacity-60' : ''}`}
                     >
                       {isRunning ? (
                         <div className="flex flex-wrap items-center gap-2 font-sans text-xs text-muted">
