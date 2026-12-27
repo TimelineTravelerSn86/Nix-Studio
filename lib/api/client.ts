@@ -1,6 +1,10 @@
 import { parseApiErrorBody, ApiError } from './errors';
 import { consumeSseStream } from './sse';
 import type {
+  ProjectAction,
+  ProjectDetailsOut,
+  ProjectStartedOut,
+  ProjectTemplateOut,
   AuthUserOut,
   CatalogPageOut,
   CatalogStatusOut,
@@ -458,6 +462,28 @@ export const api = {
   },
   getTerminalCommands: () => request<CommandOut[]>('/api/terminal/commands'),
   getTerminalStatus: () => request<TerminalStatusOut>('/api/terminal/status'),
+
+  // Projects (/api/projects/*)
+  listProjectTemplates: () => request<ProjectTemplateOut[]>('/api/projects/templates'),
+  listProjects: (sandbox: string) =>
+    request<string[]>(`/api/projects?${new URLSearchParams({ sandbox }).toString()}`),
+  createProject: (body: { sandbox: string; name: string; template: string }) =>
+    request<string[]>('/api/projects', { method: 'POST', body: JSON.stringify(body) }),
+  importProject: (body: { sandbox: string; name: string; url: string }) =>
+    request<ProjectStartedOut>('/api/projects/import', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  inspectProject: (name: string, sandbox: string) =>
+    request<ProjectDetailsOut>(`/api/projects/${encodeURIComponent(name)}/inspect`, {
+      method: 'POST',
+      body: JSON.stringify({ sandbox }),
+    }),
+  runProject: (name: string, body: { sandbox: string; action: ProjectAction; output?: string }) =>
+    request<ProjectStartedOut>(`/api/projects/${encodeURIComponent(name)}/run`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
 
   // Workspace (/api/workspace/*)
   createWorkspaceTicket: () =>

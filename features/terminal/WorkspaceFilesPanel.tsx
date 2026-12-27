@@ -34,15 +34,18 @@ type PendingAction =
 interface WorkspaceFilesPanelProps {
   sandbox: string | null;
   onDirtyChange?: (dirty: boolean) => void;
+  initialPath?: string;
 }
 
 export function WorkspaceFilesPanel({
   sandbox,
   onDirtyChange,
+  initialPath = WORKSPACE_ROOT,
 }: WorkspaceFilesPanelProps) {
   const { toast } = useFeedback();
 
-  const [dirPath, setDirPath] = useState(WORKSPACE_ROOT);
+  const [dirPath, setDirPath] = useState(initialPath);
+  const [newName, setNewName] = useState('');
   const [rawEntries, setRawEntries] = useState<string[]>([]);
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState<{
@@ -151,6 +154,21 @@ export function WorkspaceFilesPanel({
       setSaving(false);
     }
   }, [draftContent, openFilePath, sandbox, saving, toast]);
+
+  // opens an empty, unsaved file; it is written when first saved
+  const startNewFile = () => {
+    const name = newName.trim();
+    if (!name || name.includes('..') || name.startsWith('/') || isDirty) return;
+    if (rawEntries.includes(name)) {
+      void loadFile(`${dirPath}/${name}`);
+    } else {
+      setOpenFilePath(`${dirPath}/${name}`);
+      setSavedContent('');
+      setDraftContent('\n');
+      setFileError(null);
+    }
+    setNewName('');
+  };
 
   const executeAction = useCallback(
     async (action: PendingAction) => {
@@ -268,6 +286,25 @@ export function WorkspaceFilesPanel({
               </React.Fragment>
             ))}
           </nav>
+
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              startNewFile();
+            }}
+          >
+            <input
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              aria-label="New file name"
+              placeholder="default.nix"
+              className="min-w-0 flex-1 rounded-[6px] border border-border bg-bg px-2 py-1 font-mono text-xs text-text"
+            />
+            <Button type="submit" variant="secondary" size="sm" disabled={!newName.trim() || isDirty}>
+              New file
+            </Button>
+          </form>
 
           {/* Directory listing */}
           {listLoading ? (

@@ -544,3 +544,41 @@ export interface NewSandboxOut {
 export interface WorkspaceBuildDataOut {
   data: string;
 }
+
+// Flake projects (/api/projects/*)
+export type ProjectAction = 'build' | 'run' | 'develop' | 'check' | 'show' | 'update' | 'format';
+
+export interface ProjectTemplateOut {
+  id: string;
+  title: string;
+  summary: string;
+  files: string[];
+}
+
+export interface ProjectOutputOut {
+  kind: 'packages' | 'devShells' | 'apps' | 'checks';
+  name: string;
+  title: string;
+}
+
+export interface ProjectInputOut {
+  name: string;
+  source: string;
+  revision: string;
+  modified: number;
+}
+
+export interface ProjectDetailsOut {
+  name: string;
+  path: string;
+  description: string;
+  system: string;
+  outputs: ProjectOutputOut[];
+  inputs: ProjectInputOut[];
+  formatter: boolean;
+}
+
+export interface ProjectStartedOut {
+  session: string;
+  command: string;
+}

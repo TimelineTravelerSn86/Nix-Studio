@@ -24,6 +24,7 @@ import {
   Settings,
   Terminal,
   X,
+  FolderGit2,
 } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import { Logo } from '@/components/brand/Logo';
@@ -38,6 +39,7 @@ import { useFeedback } from '@/components/providers/Providers';
 const NAV_ITEMS = [
   { href: '/app', label: 'Home', icon: Home, exact: true },
   { href: '/app/notebooks', label: 'Notebooks', icon: BookOpen },
+  { href: '/app/projects', label: 'Projects', icon: FolderGit2 },
   { href: '/app/catalog', label: 'Catalog', icon: Library },
   { href: '/app/closures', label: 'Closures', icon: Network },
   { href: '/app/diff', label: 'Diff', icon: GitCompare },
