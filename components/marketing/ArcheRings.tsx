@@ -25,16 +25,17 @@ export function ArcheRings({ compact = false }: { compact?: boolean }) {
               r={ring.r}
               fill="none"
               stroke={ring.color}
-              strokeWidth={ring.label === 'Nix Studio' ? 2 : 1.25}
-              strokeOpacity={ring.label === 'Nix Studio' ? 0.9 : 0.65}
+              strokeWidth={ring.label === 'Nix Studio' ? 1.5 : 1}
+              strokeOpacity={ring.label === 'Nix Studio' ? 0.85 : 0.45}
             />
             <text
               x={190}
               y={190 - ring.r + 16}
               textAnchor="middle"
               fill={ring.textColor}
-              fontSize={11}
-              fontWeight={600}
+              fontSize={10.5}
+              fontWeight={500}
+              letterSpacing="0.02em"
               className="font-sans"
             >
               {ring.label}
