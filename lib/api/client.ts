@@ -49,6 +49,19 @@ import type {
   WorkspaceSessionOut,
   WorkspaceStatOut,
   WorkspaceTicketOut,
+  LinkOut,
+  SharedOut,
+  CopyOut,
+  TemplateOut,
+  ProjectDetailsOut,
+  ProblemOut,
+  MatchOut,
+  StartedOut,
+  NewProjectIn,
+  ImportProjectIn,
+  RunProjectIn,
+  RenameProjectIn,
+  SearchProjectIn,
 } from './types';
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -198,6 +211,29 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  importNotebookRaw: (
+    content: string | Blob,
+    params?: {
+      filename?: string | null;
+      format?: string | null;
+      title?: string | null;
+    },
+  ) => {
+    const sp = new URLSearchParams();
+    if (params?.filename) sp.set('filename', params.filename);
+    if (params?.format) sp.set('format', params.format);
+    if (params?.title) sp.set('title', params.title);
+    const qs = sp.toString();
+    const contentType =
+      typeof content === 'string'
+        ? 'text/plain; charset=utf-8'
+        : content.type || 'application/octet-stream';
+    return request<ImportOut>(`/api/notebooks/import/raw${qs ? `?${qs}` : ''}`, {
+      method: 'POST',
+      headers: { 'Content-Type': contentType },
+      body: content,
+    });
+  },
   exportNotebookUrl: (id: string, format: 'ipynb' | 'json' | 'nix') =>
     `/api/notebooks/${encodeURIComponent(id)}/export?format=${format}`,
   exportNotebookText: (id: string, format: 'ipynb' | 'json' | 'nix') =>
@@ -211,6 +247,7 @@ export const api = {
       source?: string;
       mode?: EvalMode;
       json_output?: boolean;
+      metadata?: Record<string, unknown>;
       index?: number;
       revision?: number;
     },
@@ -227,6 +264,7 @@ export const api = {
       source?: string;
       mode?: EvalMode;
       json_output?: boolean;
+      metadata?: Record<string, unknown>;
       revision?: number;
     },
   ) =>
@@ -416,6 +454,8 @@ export const api = {
   diffDerivations: (body: {
     a: { data?: string | unknown; path?: string };
     b: { data?: string | unknown; path?: string };
+    root_a?: string;
+    root_b?: string;
     recursive?: boolean;
     max_depth?: number;
   }) =>
@@ -496,6 +536,17 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(body),
     }),
+  deleteWorkspaceFile: (sandbox: string, path: string) => {
+    const sp = new URLSearchParams({ path, sandbox });
+    return request<void>(`/api/workspace/file?${sp.toString()}`, {
+      method: 'DELETE',
+    });
+  },
+  renameWorkspaceFile: (body: { sandbox: string; path: string; to: string }) =>
+    request<void>('/api/workspace/file/rename', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   analyseWorkspaceClosure: (body: { sandbox: string; installable?: string }) =>
     request<WorkspaceBuildDataOut>('/api/workspace/closure', {
       method: 'POST',
@@ -511,6 +562,70 @@ export const api = {
         sandbox: body.sandbox,
         installable: body.installable?.trim() || './result',
       }),
+    }),
+
+  // Notebook sharing (/api/notebooks/{id}/share, /api/shared/{token})
+  createShareLink: (notebookId: string) =>
+    request<LinkOut>(`/api/notebooks/${encodeURIComponent(notebookId)}/share`, {
+      method: 'POST',
+    }),
+  revokeShareLink: (notebookId: string) =>
+    request<void>(`/api/notebooks/${encodeURIComponent(notebookId)}/share`, {
+      method: 'DELETE',
+    }),
+  getSharedNotebook: (token: string) =>
+    request<SharedOut>(`/api/shared/${encodeURIComponent(token)}`),
+  copySharedNotebook: (token: string) =>
+    request<CopyOut>(`/api/shared/${encodeURIComponent(token)}/copy`, {
+      method: 'POST',
+    }),
+
+  // Projects (/api/projects/*)
+  listProjectTemplates: () => request<TemplateOut[]>('/api/projects/templates'),
+  listProjects: (sandbox = 'main') => {
+    const sp = new URLSearchParams({ sandbox });
+    return request<string[]>(`/api/projects?${sp.toString()}`);
+  },
+  createProject: (body: NewProjectIn) =>
+    request<string[]>('/api/projects', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  importProject: (body: ImportProjectIn) =>
+    request<StartedOut>('/api/projects/import', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  inspectProject: (name: string, sandbox = 'main') =>
+    request<ProjectDetailsOut>(`/api/projects/${encodeURIComponent(name)}/inspect`, {
+      method: 'POST',
+      body: JSON.stringify({ sandbox }),
+    }),
+  runProject: (name: string, body: RunProjectIn) =>
+    request<StartedOut>(`/api/projects/${encodeURIComponent(name)}/run`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  deleteProject: (name: string, sandbox = 'main') => {
+    const sp = new URLSearchParams({ sandbox });
+    return request<void>(`/api/projects/${encodeURIComponent(name)}?${sp.toString()}`, {
+      method: 'DELETE',
+    });
+  },
+  renameProject: (name: string, body: RenameProjectIn) =>
+    request<void>(`/api/projects/${encodeURIComponent(name)}/rename`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  getProjectProblems: (name: string, sandbox = 'main') =>
+    request<ProblemOut[]>(`/api/projects/${encodeURIComponent(name)}/problems`, {
+      method: 'POST',
+      body: JSON.stringify({ sandbox }),
+    }),
+  searchProject: (name: string, body: SearchProjectIn) =>
+    request<MatchOut[]>(`/api/projects/${encodeURIComponent(name)}/search`, {
+      method: 'POST',
+      body: JSON.stringify(body),
     }),
 };
 

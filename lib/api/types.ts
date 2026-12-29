@@ -544,3 +544,116 @@ export interface NewSandboxOut {
 export interface WorkspaceBuildDataOut {
   data: string;
 }
+
+// Notebook sharing endpoints (/api/notebooks/{id}/share, /api/shared/{token})
+
+export interface LinkOut {
+  token: string;
+}
+
+export interface SharedCellOut {
+  kind: string;
+  source: string;
+  mode: string;
+  json_output: boolean;
+}
+
+export interface SharedOut {
+  title: string;
+  cells: SharedCellOut[];
+}
+
+export interface CopyOut {
+  notebook_id: string;
+}
+
+// Projects endpoints (/api/projects/*)
+
+export type ProjectAction =
+  | 'build'
+  | 'run'
+  | 'develop'
+  | 'check'
+  | 'show'
+  | 'update'
+  | 'format'
+  | 'lint'
+  | 'evaluate';
+
+export interface TemplateOut {
+  id: string;
+  title: string;
+  summary: string;
+  files: string[];
+}
+
+export interface ProjectOutputOut {
+  kind: string;
+  name: string;
+  title: string;
+}
+
+export interface ProjectInputOut {
+  name: string;
+  source: string;
+  revision: string;
+  modified: number;
+}
+
+export interface ProjectDetailsOut {
+  name: string;
+  path: string;
+  description: string;
+  system: string;
+  outputs: ProjectOutputOut[];
+  inputs: ProjectInputOut[];
+  formatter: boolean;
+}
+
+export interface ProblemOut {
+  file: string;
+  line: number;
+  column: number;
+  message: string;
+}
+
+export interface MatchOut {
+  name: string;
+  version: string;
+  description: string;
+}
+
+export interface StartedOut {
+  session: string;
+  command: string;
+}
+
+export interface NewProjectIn {
+  sandbox?: string;
+  name: string;
+  template: string;
+}
+
+export interface ImportProjectIn {
+  sandbox?: string;
+  name: string;
+  url: string;
+}
+
+export interface RunProjectIn {
+  sandbox?: string;
+  action: ProjectAction;
+  output?: string;
+}
+
+export interface RenameProjectIn {
+  sandbox?: string;
+  to: string;
+}
+
+export interface SearchProjectIn {
+  sandbox?: string;
+  kind?: 'packages' | 'options';
+  term: string;
+}
+

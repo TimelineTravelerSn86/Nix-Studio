@@ -11,6 +11,7 @@ import {
   Clock,
   Cpu,
   FlaskConical,
+  FolderGit2,
   GitCompare,
   Home,
   Keyboard,
@@ -41,6 +42,7 @@ const NAV_ITEMS = [
   { href: '/app/catalog', label: 'Catalog', icon: Library },
   { href: '/app/closures', label: 'Closures', icon: Network },
   { href: '/app/diff', label: 'Diff', icon: GitCompare },
+  { href: '/app/projects', label: 'Projects', icon: FolderGit2 },
   { href: '/app/terminal', label: 'Terminal', icon: Terminal },
   { href: '/app/settings', label: 'Settings', icon: Settings },
 ];
