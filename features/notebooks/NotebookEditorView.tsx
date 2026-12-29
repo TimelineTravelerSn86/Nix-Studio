@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/Primitives';
 import { SafeMarkdown } from '@/components/ui/SafeMarkdown';
 import { NixpkgsLockControl } from '@/components/notebooks/NixpkgsLockControl';
+import { ShareNotebookDialog } from '@/components/notebooks/ShareNotebookDialog';
 import { markStale } from '@/lib/notebooks/stale';
 import { getWorkspaceErrorInfo } from '@/lib/workspace/helpers';
 import { formatDurationMs } from '@/lib/format/format';
@@ -1013,6 +1014,11 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                   ? `Wait ${retryCountdown}s`
                   : 'Run all'}
             </Button>
+
+            <ShareNotebookDialog
+              notebookId={notebook.id}
+              notebookTitle={notebook.title}
+            />
 
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
