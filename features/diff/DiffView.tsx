@@ -312,13 +312,15 @@ export function DiffView() {
       </div>
 
       {/* Mode toggle + Inputs */}
-      <section className="rounded-[10px] border border-border bg-surface p-4 space-y-4">
-        <div className="inline-flex rounded-[6px] border border-border bg-bg p-0.5 text-xs">
+      <section className="space-y-5 border-b border-border pb-6">
+        <div className="flex gap-1 border-b border-border text-xs">
           <button
             type="button"
             onClick={() => setMode('derivations')}
-            className={`px-3 py-1.5 rounded-[4px] font-medium cursor-pointer ${
-              mode === 'derivations' ? 'bg-raised text-brand' : 'text-muted hover:text-text'
+            className={`relative px-3 pb-2.5 pt-1 font-medium cursor-pointer transition-colors ${
+              mode === 'derivations'
+                ? 'text-text after:absolute after:inset-x-1 after:bottom-0 after:h-[2px] after:bg-brand'
+                : 'text-muted hover:text-text'
             }`}
           >
             Derivations
@@ -326,8 +328,10 @@ export function DiffView() {
           <button
             type="button"
             onClick={() => setMode('closures')}
-            className={`px-3 py-1.5 rounded-[4px] font-medium cursor-pointer ${
-              mode === 'closures' ? 'bg-raised text-brand' : 'text-muted hover:text-text'
+            className={`relative px-3 pb-2.5 pt-1 font-medium cursor-pointer transition-colors ${
+              mode === 'closures'
+                ? 'text-text after:absolute after:inset-x-1 after:bottom-0 after:h-[2px] after:bg-brand'
+                : 'text-muted hover:text-text'
             }`}
           >
             Closures
