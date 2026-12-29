@@ -116,14 +116,19 @@ export function WorkspaceMonitor({ selectedSandbox }: WorkspaceMonitorProps) {
   return (
     <section
       aria-label="Sandbox resource monitor"
-      className="panel-surface rounded-[12px] border border-border bg-surface p-4 space-y-3"
+      className="panel-surface rounded-[14px] border border-border p-4 space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-brand" />
+          <Activity className="h-4 w-4 text-brand" strokeWidth={1.5} />
           <h2 className="font-display text-sm font-bold text-text">Monitor</h2>
         </div>
-        <span className="text-[11px] text-muted">5s live poll</span>
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted">
+          {!errorInfo && stats.length > 0 && (
+            <span className="h-1.5 w-1.5 rounded-full bg-success nix-status-dot" aria-hidden="true" />
+          )}
+          5s live poll
+        </span>
       </div>
 
       {loading ? (
@@ -134,7 +139,7 @@ export function WorkspaceMonitor({ selectedSandbox }: WorkspaceMonitorProps) {
       ) : errorInfo ? (
         <div
           role="alert"
-          className="rounded-[8px] border border-danger/40 bg-bg p-3 text-xs space-y-2"
+          className="rounded-[8px] border border-danger/30 bg-danger/[0.06] p-3 text-xs space-y-2"
         >
           <p className="text-danger">{errorInfo.message}</p>
           <div className="flex items-center gap-2">
