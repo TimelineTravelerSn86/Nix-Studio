@@ -243,12 +243,15 @@ export function ClosuresView() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-text">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted">
+            Inspect
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-text leading-[1.1]">
             Closure analyser
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="text-sm text-muted">
             Inspect package sizes, dependency layers, and the shortest reason a package is there.
           </p>
         </div>
@@ -261,7 +264,7 @@ export function ClosuresView() {
             Sample sizes illustrative
           </StatusChip>
         )}
-      </div>
+      </header>
 
       {/* Input panel */}
       <section className="space-y-5 border-b border-border pb-6">
@@ -447,31 +450,38 @@ export function ClosuresView() {
       ) : closure ? (
         <div className="space-y-5">
           {/* Summary strip */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-            <div className="flex flex-wrap gap-6 text-sm tabular-nums">
-              <div>
-                <div className="text-xs text-muted">Packages</div>
-                <div className="font-display text-xl font-bold text-text">{closure.path_count}</div>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 tabular-nums">
+              <div className="panel-surface rounded-[12px] border border-border px-4 py-3">
+                <div className="text-[11px] font-mono uppercase tracking-[0.08em] text-muted">Packages</div>
+                <div className="mt-0.5 font-display text-2xl font-bold tracking-[-0.02em] text-text">
+                  {closure.path_count}
+                </div>
               </div>
-              <div>
-                <div className="text-xs text-muted">Total size</div>
-                <div className="font-display text-xl font-bold text-text" title={`${closure.total_size} bytes`}>
+              <div className="panel-surface rounded-[12px] border border-border px-4 py-3">
+                <div className="text-[11px] font-mono uppercase tracking-[0.08em] text-muted">Total size</div>
+                <div
+                  className="mt-0.5 font-display text-2xl font-bold tracking-[-0.02em] text-text"
+                  title={`${closure.total_size} bytes`}
+                >
                   {formatBytes(closure.total_size)}
                 </div>
               </div>
-              <div>
-                <div className="text-xs text-muted">Edges</div>
-                <div className="font-display text-xl font-bold text-text">{closure.edge_count}</div>
+              <div className="panel-surface rounded-[12px] border border-border px-4 py-3">
+                <div className="text-[11px] font-mono uppercase tracking-[0.08em] text-muted">Edges</div>
+                <div className="mt-0.5 font-display text-2xl font-bold tracking-[-0.02em] text-text">
+                  {closure.edge_count}
+                </div>
               </div>
-              <div>
-                <div className="text-xs text-muted">Complete</div>
-                <div className="font-display text-xl font-bold text-text">
+              <div className="panel-surface rounded-[12px] border border-border px-4 py-3">
+                <div className="text-[11px] font-mono uppercase tracking-[0.08em] text-muted">Complete</div>
+                <div className="mt-0.5 font-display text-2xl font-bold tracking-[-0.02em] text-text">
                   {closure.complete ? 'Yes' : 'Partial'}
                 </div>
               </div>
             </div>
 
-            <div className="inline-flex rounded-[6px] border border-border bg-surface p-0.5 text-xs">
+            <div className="inline-flex self-start lg:self-center rounded-[8px] border border-border bg-bg p-0.5 text-xs">
               {(
                 [
                   { id: 'graph', label: 'Graph' },
@@ -484,8 +494,8 @@ export function ClosuresView() {
                   key={tab.id}
                   type="button"
                   onClick={() => setView(tab.id)}
-                  className={`px-3 py-1.5 rounded-[4px] font-medium cursor-pointer transition-colors ${
-                    viewParam === tab.id ? 'bg-raised text-brand' : 'text-muted hover:text-text'
+                  className={`px-3 py-1.5 rounded-[6px] font-medium cursor-pointer transition-colors ${
+                    viewParam === tab.id ? 'bg-raised text-brand shadow-xs' : 'text-muted hover:text-text'
                   }`}
                 >
                   {tab.label}
@@ -495,10 +505,10 @@ export function ClosuresView() {
           </div>
 
           {closure.warnings.length > 0 && (
-            <div className="rounded-[6px] border border-warning/50 bg-warning/10 p-3 text-xs text-warning space-y-1">
+            <div className="rounded-[10px] border border-warning/30 bg-warning/[0.06] p-3 text-xs text-warning space-y-1">
               {closure.warnings.map((w, i) => (
                 <div key={i} className="flex items-center gap-1.5">
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
                   <span>{w}</span>
                 </div>
               ))}
@@ -534,7 +544,7 @@ export function ClosuresView() {
               </div>
 
               {/* Node inspector panel */}
-              <aside className="rounded-[10px] border border-border bg-surface p-4 space-y-4 h-fit">
+              <aside className="panel-surface rounded-[14px] border border-border p-4 space-y-4 h-fit">
                 {!nodeDetail ? (
                   <p className="text-sm text-muted">
                     Select any package node to inspect its sizes, references, and shortest why-chain.
@@ -665,7 +675,7 @@ export function ClosuresView() {
                   className="h-8 ps-9 text-xs"
                 />
               </div>
-              <div className="rounded-[10px] border border-border bg-surface overflow-x-auto">
+              <div className="panel-surface rounded-[14px] border border-border overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="border-b border-border bg-raised/50 text-xs text-muted">
                     <tr>
@@ -784,7 +794,7 @@ export function ClosuresView() {
               </div>
               <pre
                 dir="ltr"
-                className="no-ligatures overflow-x-auto rounded-[10px] border border-border bg-surface p-4 font-mono text-xs text-text leading-relaxed"
+                className="panel-surface no-ligatures overflow-x-auto rounded-[14px] border border-border p-4 font-mono text-xs text-text leading-relaxed"
               >
                 {mermaidQuery.data ?? 'Generating Mermaid diagram...'}
               </pre>
