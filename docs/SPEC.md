@@ -377,7 +377,6 @@ Every notebook has a `revision`. Send it with each change; the server answers 40
 | Catalog | `GET /api/catalog`, `GET /api/catalog/tags`, `GET /api/catalog/status`, `GET /api/catalog/{entry_id}`, `POST /api/catalog/{entry_id}/inject` |
 | Closures | `GET /api/closures/status`, `POST /api/closures`, `GET /api/closures/{closure_id}/nodes/{node}`, `GET /api/closures/{closure_id}/mermaid`, `GET /api/closures/{closure_id}/weights` |
 | Diff | `GET /api/diff/status`, `POST /api/diff/derivations`, `POST /api/diff/closures` |
-| Projects | `GET|POST /api/projects`, `GET /api/projects/templates`, `POST /api/projects/import`, `POST /api/projects/{name}/inspect`, `POST /api/projects/{name}/run` |
 | Terminal | `GET|POST /api/terminal/sessions`, `GET|DELETE /api/terminal/sessions/{session_id}`, `POST .../exec`, `GET .../history`, `GET /api/terminal/commands`, `GET /api/terminal/status` |
 | Settings | `GET /api/auth/sessions`, `DELETE /api/auth/sessions/{session_id}`, `GET|POST /api/auth/tokens`, `DELETE /api/auth/tokens/{token_id}`, `DELETE /api/auth/me` |
 
@@ -425,7 +424,6 @@ When `BACKEND_URL` is unset, `app/api/[...path]/route.ts` serves the whole API f
 | `/app/notebooks`, `/app/notebooks/[id]` | signed in | List and editor |
 | `/app/catalog`, `/app/catalog/[id]` | signed in | Examples you can copy into notebooks |
 | `/app/closures`, `/app/diff`, `/app/terminal` | signed in | The three tools |
-| `/app/projects`, `/app/projects/[name]` | signed in with Google or GitHub | Flake projects in a real sandbox |
 | `/app/settings` | signed in | Account, sessions, tokens |
 
 The backend requires a session for every route outside sign-in, so **public pages never call the API**. They use content bundled in `src/content/`, taken from the fixtures.
@@ -593,15 +591,7 @@ Filters: text, level, needs, tags. Rows, not tiles. Detail: summary, read-only c
 - A permanent label: "Simulated machine. Nothing here touches a real system."
 - On phones, keep the input above the keyboard and offer keys for Tab, up, down.
 
-### 10.10 Projects
-
-- List the flake projects of a sandbox; create one from a template or clone an `https://` repository.
-- A project shows its outputs (packages, shells, apps, checks), its locked inputs and its files.
-- Every action types a real Nix command into the project's terminal and opens it. Never run it unseen.
-- Reading a flake evaluates it: do it on arrival and on request, never on window focus.
-- Needs a workspace: a demo account gets the sign-in message.
-
-### 10.11 Settings
+### 10.10 Settings
 
 - **Account:** avatar, name, email, provider, joined; demo expiry. "Delete account" asks the person to type their name, then shows what was erased.
 - **Sessions:** browser, last seen, "this device"; revoke.
