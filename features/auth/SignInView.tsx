@@ -76,7 +76,7 @@ export function SignInView({ backendConfigured }: { backendConfigured: boolean }
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-bg">
       {/* Left calm panel with graph motif */}
-      <div className="hidden lg:flex lg:w-[44%] flex-col justify-between border-e border-border bg-surface p-10">
+      <div className="hero-backdrop hidden lg:flex lg:w-[44%] flex-col justify-between border-e border-border bg-surface/70 p-10">
         <Link href="/" className="self-start">
           <Logo variant="lockup" size={28} />
         </Link>
@@ -111,7 +111,7 @@ export function SignInView({ backendConfigured }: { backendConfigured: boolean }
             {!backendConfigured && <StatusChip tone="warning">Back end not configured</StatusChip>}
           </div>
 
-          <div className="rounded-[14px] border border-border bg-surface p-6 sm:p-7 space-y-5">
+          <div className="panel-surface rounded-[12px] border border-border bg-surface p-6 sm:p-7 space-y-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.45)]">
             <div>
               <div className="lg:hidden mb-4">
                 <Logo variant="lockup" size={26} />
@@ -127,7 +127,7 @@ export function SignInView({ backendConfigured }: { backendConfigured: boolean }
             {errorMsg && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-[6px] border border-danger/50 bg-danger/10 px-3 py-2.5 text-sm text-danger"
+                className="flex items-start gap-2 rounded-[8px] border border-danger/30 bg-danger/[0.06] px-3 py-2.5 text-sm text-danger"
               >
                 <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
                 <span>{errorMsg}</span>
@@ -137,7 +137,7 @@ export function SignInView({ backendConfigured }: { backendConfigured: boolean }
             {!backendConfigured ? (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-[6px] border border-warning/50 bg-warning/10 px-3 py-3 text-sm text-warning"
+                className="flex items-start gap-2 rounded-[8px] border border-warning/30 bg-warning/[0.06] px-3 py-3 text-sm text-warning"
               >
                 <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
                 <span>
