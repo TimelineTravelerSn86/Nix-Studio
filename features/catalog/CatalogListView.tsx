@@ -34,14 +34,17 @@ export function CatalogListView() {
 
   return (
     <div className="mx-auto max-w-[1040px] px-4 sm:px-6 py-8 space-y-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-text">
+      <header className="space-y-1.5">
+        <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted">
+          Library
+        </div>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-text leading-[1.1]">
           Catalog
         </h1>
-        <p className="mt-1 text-sm text-muted">
+        <p className="text-sm text-muted">
           Curated Nix examples you can inspect or copy directly into your notebooks.
         </p>
-      </div>
+      </header>
 
       {/* Filters */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -60,7 +63,7 @@ export function CatalogListView() {
           aria-label="Filter by difficulty level"
           value={level}
           onChange={(e) => setLevel(e.target.value)}
-          className="h-9 rounded-[6px] border border-border-strong bg-surface px-3 text-sm text-text"
+          className="h-9 rounded-[6px] border border-border hover:border-border-strong bg-surface px-3 text-sm text-text transition-colors"
         >
           <option value="">All levels</option>
           <option value="beginner">Beginner</option>
@@ -71,7 +74,7 @@ export function CatalogListView() {
           aria-label="Filter by requirement"
           value={needs}
           onChange={(e) => setNeeds(e.target.value)}
-          className="h-9 rounded-[6px] border border-border-strong bg-surface px-3 text-sm text-text"
+          className="h-9 rounded-[6px] border border-border hover:border-border-strong bg-surface px-3 text-sm text-text transition-colors"
         >
           <option value="">Pure or nixpkgs</option>
           <option value="pure">Pure only</option>
@@ -81,7 +84,7 @@ export function CatalogListView() {
           aria-label="Filter by tag"
           value={tag}
           onChange={(e) => setTag(e.target.value)}
-          className="h-9 rounded-[6px] border border-border-strong bg-surface px-3 text-sm text-text"
+          className="h-9 rounded-[6px] border border-border hover:border-border-strong bg-surface px-3 text-sm text-text transition-colors"
         >
           <option value="">All tags</option>
           {(tagsQuery.data ?? []).map((t) => (
@@ -109,15 +112,15 @@ export function CatalogListView() {
           No catalog entries match those filters.
         </div>
       ) : (
-        <ul className="divide-y divide-border rounded-[10px] border border-border bg-surface overflow-hidden">
+        <ul className="panel-surface divide-y divide-border rounded-[14px] border border-border overflow-hidden">
           {items.map((entry) => (
             <li key={entry.id}>
               <Link
                 href={`/app/catalog/${entry.id}`}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-4 hover:bg-raised/50 transition-colors"
+                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-4 hover:bg-raised/50 transition-colors"
               >
                 <div className="min-w-0 space-y-1">
-                  <div className="font-display text-base font-bold text-text">
+                  <div className="font-display text-base font-bold text-text group-hover:text-brand transition-colors">
                     {entry.title}
                   </div>
                   <p className="text-sm text-muted max-w-[66ch]">{entry.summary}</p>
@@ -143,7 +146,10 @@ export function CatalogListView() {
                     )}
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-muted shrink-0 hidden sm:block" />
+                <ArrowRight
+                  className="h-4 w-4 text-muted shrink-0 hidden sm:block transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-text"
+                  strokeWidth={1.5}
+                />
               </Link>
             </li>
           ))}
