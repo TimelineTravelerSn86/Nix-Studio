@@ -219,64 +219,106 @@ export function StudioShell({
         )}
       </div>
 
-      <nav aria-label="Studio navigation" className="flex-1 overflow-y-auto px-2 py-2.5 space-y-0.5">
+      <nav aria-label="Studio navigation" className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = item.exact
             ? pathname === item.href
             : pathname.startsWith(item.href);
+          const isSettingsDivider = item.href === '/app/settings';
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              title={collapsed && !isMobile ? item.label : undefined}
-              className={`flex items-center gap-2.5 rounded-[6px] px-2.5 py-[7px] text-[13.5px] font-medium transition-colors whitespace-nowrap ${
-                active
-                  ? 'bg-raised text-text'
-                  : 'text-muted hover:text-text hover:bg-raised/55'
-              } ${collapsed && !isMobile ? 'justify-center px-0' : ''}`}
-            >
-              <Icon
-                className={`h-4 w-4 shrink-0 ${active ? 'text-brand' : 'text-muted'}`}
-                strokeWidth={1.5}
-              />
-              {(!collapsed || isMobile) && <span>{item.label}</span>}
-            </Link>
+            <React.Fragment key={item.href}>
+              {isSettingsDivider && (
+                <div className="my-2 mx-2 border-t border-border/80" role="separator" />
+              )}
+              <Link
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                title={collapsed && !isMobile ? item.label : undefined}
+                className={`group flex items-center justify-between gap-2 rounded-[7px] px-2.5 py-[7px] text-[13.5px] font-medium transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-raised text-text shadow-[inset_0_1px_0_var(--panel-highlight)]'
+                    : 'text-muted hover:text-text hover:bg-raised/55'
+                } ${collapsed && !isMobile ? 'justify-center px-0' : ''}`}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <Icon
+                    className={`h-4 w-4 shrink-0 transition-colors ${
+                      active ? 'text-brand' : 'text-muted group-hover:text-text'
+                    }`}
+                    strokeWidth={1.5}
+                  />
+                  {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
+                </span>
+                {active && (!collapsed || isMobile) && (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-brand shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+              </Link>
+            </React.Fragment>
           );
         })}
       </nav>
 
       <div className="border-t border-border p-2 space-y-1">
-        {user && (!collapsed || isMobile) && (
-          <div className="px-2.5 py-1.5 text-xs">
-            <div className="font-medium text-text truncate">{user.name}</div>
-            <div className="text-muted capitalize">
-              {user.kind === 'demo' ? 'Demo account' : user.provider}
+        {user && (
+          <Link
+            href="/app/settings"
+            onClick={() => setMobileOpen(false)}
+            title={collapsed && !isMobile ? `${user.name} (${user.kind === 'demo' ? 'Demo' : user.provider})` : undefined}
+            className={`flex items-center gap-2.5 rounded-[8px] px-2 py-2 hover:bg-raised/70 transition-colors ${
+              collapsed && !isMobile ? 'justify-center px-0' : ''
+            }`}
+          >
+            <div className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-border bg-raised font-display text-xs font-bold text-brand">
+              {user.name.slice(0, 1).toUpperCase()}
+              <span
+                aria-hidden="true"
+                className={`absolute -bottom-0.5 -end-0.5 h-2 w-2 rounded-full border border-surface ${
+                  runsRealNix ? 'bg-success' : 'bg-violet'
+                }`}
+              />
             </div>
-          </div>
+            {(!collapsed || isMobile) && (
+              <div className="min-w-0 text-xs leading-tight">
+                <div className="font-medium text-text truncate">{user.name}</div>
+                <div className="mt-0.5 text-[11px] text-muted capitalize truncate">
+                  {user.kind === 'demo' ? 'Demo account' : user.provider}
+                </div>
+              </div>
+            )}
+          </Link>
         )}
         <button
           type="button"
           onClick={() => setShortcutsOpen(true)}
           title="Keyboard shortcuts"
-          className={`flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-1.5 text-xs text-muted hover:text-text hover:bg-raised cursor-pointer ${
+          className={`flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-xs text-muted hover:text-text hover:bg-raised/70 transition-colors cursor-pointer ${
             collapsed && !isMobile ? 'justify-center px-0' : ''
           }`}
         >
-          <Keyboard className="h-4 w-4 shrink-0" />
-          {(!collapsed || isMobile) && <span>Shortcuts (?)</span>}
+          <Keyboard className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+          {(!collapsed || isMobile) && (
+            <span className="flex flex-1 items-center justify-between">
+              <span>Shortcuts</span>
+              <kbd className="rounded border border-border bg-bg px-1 py-px text-[10px] font-mono">
+                ?
+              </kbd>
+            </span>
+          )}
         </button>
         {!isBuiltin && (
           <button
             type="button"
             onClick={handleLogout}
             title="Sign out"
-            className={`flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-1.5 text-xs text-muted hover:text-danger hover:bg-raised cursor-pointer ${
+            className={`flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-xs text-muted hover:text-danger hover:bg-raised/70 transition-colors cursor-pointer ${
               collapsed && !isMobile ? 'justify-center px-0' : ''
             }`}
           >
-            <LogOut className="h-4 w-4 shrink-0" />
+            <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             {(!collapsed || isMobile) && <span>Sign out</span>}
           </button>
         )}
@@ -288,8 +330,8 @@ export function StudioShell({
     <div className="min-h-screen flex bg-bg text-text">
       {/* Desktop sidebar */}
       <aside
-        className={`hidden min-[900px]:flex flex-col shrink-0 border-e border-border bg-surface/65 sticky top-0 h-screen transition-[width] duration-150 ${
-          collapsed ? 'w-[56px]' : 'w-[224px]'
+        className={`hidden min-[900px]:flex flex-col shrink-0 border-e border-border bg-surface/80 backdrop-blur-md sticky top-0 h-screen transition-[width] duration-150 ${
+          collapsed ? 'w-[58px]' : 'w-[228px]'
         }`}
       >
         {sidebarContent(false)}
@@ -299,7 +341,7 @@ export function StudioShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 min-[900px]:hidden flex">
           <div
-            className="fixed inset-0 bg-black/50"
+            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
@@ -317,12 +359,21 @@ export function StudioShell({
               type="button"
               aria-label="Open navigation menu"
               onClick={() => setMobileOpen(true)}
-              className="min-[900px]:hidden inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-border bg-surface text-text"
+              className="min-[900px]:hidden inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-border bg-surface text-text hover:border-border-strong transition-colors"
             >
               <Menu className="h-4 w-4" strokeWidth={1.5} />
             </button>
-            <div className="text-[13.5px] font-medium text-text truncate">
-              {currentSection}
+            <div className="flex items-center gap-2 text-[13px] min-w-0">
+              <Link
+                href="/app"
+                className="hidden sm:inline text-muted hover:text-text transition-colors whitespace-nowrap"
+              >
+                Nix Studio
+              </Link>
+              <span className="hidden sm:inline text-border-strong" aria-hidden="true">
+                /
+              </span>
+              <span className="font-medium text-text truncate">{currentSection}</span>
             </div>
           </div>
 
@@ -331,7 +382,7 @@ export function StudioShell({
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Search and commands"
-              className="inline-flex h-7 items-center gap-2 rounded-[6px] border border-border bg-surface/90 px-2.5 text-xs text-muted hover:text-text hover:border-border-strong hover:bg-raised transition-colors cursor-pointer"
+              className="inline-flex h-7 items-center gap-2 rounded-[7px] border border-border bg-surface/90 px-2.5 text-xs text-muted hover:text-text hover:border-border-strong hover:bg-raised transition-colors cursor-pointer"
             >
               <Search className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span className="hidden sm:inline">Search</span>
@@ -343,14 +394,17 @@ export function StudioShell({
             {(runner || isMember) && (
               <Popover.Root>
                 <Popover.Trigger asChild>
-                  <button type="button" className="cursor-pointer rounded-[5px]">
+                  <button
+                    type="button"
+                    className="cursor-pointer rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
+                  >
                     <StatusChip
                       tone={runsRealNix ? 'success' : 'violet'}
                       icon={
                         runsRealNix ? (
-                          <Cpu className="h-3 w-3" />
+                          <Cpu className="h-3 w-3" strokeWidth={1.5} />
                         ) : (
-                          <FlaskConical className="h-3 w-3" />
+                          <FlaskConical className="h-3 w-3" strokeWidth={1.5} />
                         )
                       }
                     >
@@ -361,13 +415,24 @@ export function StudioShell({
                 <Popover.Portal>
                   <Popover.Content
                     align="end"
-                    sideOffset={6}
-                    className="z-50 w-64 rounded-[10px] border border-border bg-raised p-3.5 text-xs shadow-lg space-y-2"
+                    sideOffset={8}
+                    className="z-50 w-72 rounded-[12px] border border-border bg-surface p-4 text-xs shadow-2xl space-y-2.5 panel-surface outline-none focus:outline-none focus-visible:outline-none"
                   >
-                    <div className="font-display text-sm font-bold text-text">
-                      Code runner
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-sm font-bold text-text">
+                        Code runner
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            runsRealNix ? 'bg-success nix-status-dot' : 'bg-violet'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {runsRealNix ? 'live nix' : 'simulated'}
+                      </span>
                     </div>
-                    <p className="text-muted leading-snug">
+                    <p className="text-muted leading-relaxed">
                       {isMember
                         ? 'Your signed-in account runs real Nix inside your workspace sandboxes.'
                         : runner?.nix_available
@@ -375,7 +440,7 @@ export function StudioShell({
                           : 'Demo account notebook cells are simulated. Demo accounts cannot use workspaces.'}
                     </p>
                     {runner && (
-                      <dl className="grid grid-cols-2 gap-y-1.5 pt-2 border-t border-border tabular-nums">
+                      <dl className="grid grid-cols-2 gap-y-1.5 pt-2.5 border-t border-border tabular-nums">
                         <dt className="text-muted">Mode</dt>
                         <dd className="text-text font-mono text-end">{runner.mode}</dd>
                         <dt className="text-muted">Bash cells</dt>
@@ -401,9 +466,9 @@ export function StudioShell({
 
         {/* Demo expiry banner */}
         {user?.kind === 'demo' && user.expires_at && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-raised/70 px-4 py-1.5 text-xs text-muted">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-brand/[0.06] px-4 py-1.5 text-xs text-muted">
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-brand" />
+              <Clock className="h-3.5 w-3.5 text-brand" strokeWidth={1.5} />
               <span>
                 Demo account: expires in{' '}
                 <strong className="text-text tabular-nums">
@@ -418,7 +483,7 @@ export function StudioShell({
           </div>
         )}
 
-        <main id="main-content" className="flex-1 min-w-0">
+        <main id="main-content" className="studio-backdrop flex-1 min-w-0">
           {children}
         </main>
       </div>
@@ -433,14 +498,14 @@ export function StudioShell({
       <Dialog.Root open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(460px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl panel-surface">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(460px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-surface p-5 shadow-2xl panel-surface outline-none focus:outline-none focus-visible:outline-none">
             <div className="flex items-center justify-between mb-4">
               <Dialog.Title className="font-display text-lg font-bold text-text">
                 Keyboard shortcuts
               </Dialog.Title>
               <Dialog.Close asChild>
                 <Button variant="quiet" size="icon" aria-label="Close shortcuts">
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" strokeWidth={1.5} />
                 </Button>
               </Dialog.Close>
             </div>
