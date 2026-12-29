@@ -18,7 +18,6 @@ import {
   Settings,
   Sun,
   Terminal,
-  FolderGit2,
 } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import type { SearchHitOut } from '@/lib/api/types';
@@ -162,7 +161,6 @@ export function CommandPalette({
                 {[
                   { label: 'Home', href: '/app', icon: Home },
                   { label: 'Notebooks', href: '/app/notebooks', icon: BookOpen },
-                  { label: 'Projects', href: '/app/projects', icon: FolderGit2 },
                   { label: 'Catalog', href: '/app/catalog', icon: Library },
                   { label: 'Closures', href: '/app/closures', icon: Network },
                   { label: 'Diff', href: '/app/diff', icon: GitCompare },
