@@ -545,10 +545,42 @@ export interface WorkspaceBuildDataOut {
   data: string;
 }
 
-// Flake projects (/api/projects/*)
-export type ProjectAction = 'build' | 'run' | 'develop' | 'check' | 'show' | 'update' | 'format';
+// Notebook sharing endpoints (/api/notebooks/{id}/share, /api/shared/{token})
 
-export interface ProjectTemplateOut {
+export interface LinkOut {
+  token: string;
+}
+
+export interface SharedCellOut {
+  kind: string;
+  source: string;
+  mode: string;
+  json_output: boolean;
+}
+
+export interface SharedOut {
+  title: string;
+  cells: SharedCellOut[];
+}
+
+export interface CopyOut {
+  notebook_id: string;
+}
+
+// Projects endpoints (/api/projects/*)
+
+export type ProjectAction =
+  | 'build'
+  | 'run'
+  | 'develop'
+  | 'check'
+  | 'show'
+  | 'update'
+  | 'format'
+  | 'lint'
+  | 'evaluate';
+
+export interface TemplateOut {
   id: string;
   title: string;
   summary: string;
@@ -556,7 +588,7 @@ export interface ProjectTemplateOut {
 }
 
 export interface ProjectOutputOut {
-  kind: 'packages' | 'devShells' | 'apps' | 'checks';
+  kind: string;
   name: string;
   title: string;
 }
@@ -578,7 +610,50 @@ export interface ProjectDetailsOut {
   formatter: boolean;
 }
 
-export interface ProjectStartedOut {
+export interface ProblemOut {
+  file: string;
+  line: number;
+  column: number;
+  message: string;
+}
+
+export interface MatchOut {
+  name: string;
+  version: string;
+  description: string;
+}
+
+export interface StartedOut {
   session: string;
   command: string;
 }
+
+export interface NewProjectIn {
+  sandbox?: string;
+  name: string;
+  template: string;
+}
+
+export interface ImportProjectIn {
+  sandbox?: string;
+  name: string;
+  url: string;
+}
+
+export interface RunProjectIn {
+  sandbox?: string;
+  action: ProjectAction;
+  output?: string;
+}
+
+export interface RenameProjectIn {
+  sandbox?: string;
+  to: string;
+}
+
+export interface SearchProjectIn {
+  sandbox?: string;
+  kind?: 'packages' | 'options';
+  term: string;
+}
+
