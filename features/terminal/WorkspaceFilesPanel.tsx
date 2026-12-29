@@ -9,13 +9,15 @@ import {
   ChevronRight,
   FileCode2,
   Folder,
+  Pencil,
   RefreshCw,
   Save,
+  Trash2,
   X,
 } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import { CodeCellEditor } from '@/components/editor/CodeCellEditor';
-import { Button, Skeleton, StatusChip } from '@/components/ui/Primitives';
+import { Button, Input, Skeleton, StatusChip } from '@/components/ui/Primitives';
 import { useFeedback } from '@/components/providers/Providers';
 import {
   WORKSPACE_ROOT,
@@ -34,18 +36,15 @@ type PendingAction =
 interface WorkspaceFilesPanelProps {
   sandbox: string | null;
   onDirtyChange?: (dirty: boolean) => void;
-  initialPath?: string;
 }
 
 export function WorkspaceFilesPanel({
   sandbox,
   onDirtyChange,
-  initialPath = WORKSPACE_ROOT,
 }: WorkspaceFilesPanelProps) {
   const { toast } = useFeedback();
 
-  const [dirPath, setDirPath] = useState(initialPath);
-  const [newName, setNewName] = useState('');
+  const [dirPath, setDirPath] = useState(WORKSPACE_ROOT);
   const [rawEntries, setRawEntries] = useState<string[]>([]);
   const [listLoading, setListLoading] = useState(false);
   const [listError, setListError] = useState<{
@@ -65,6 +64,11 @@ export function WorkspaceFilesPanel({
   const [saving, setSaving] = useState(false);
 
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renameTarget, setRenameTarget] = useState('');
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [fileActionBusy, setFileActionBusy] = useState(false);
+  const [dialogError, setDialogError] = useState<string | null>(null);
 
   const isDirty = openFilePath !== null && draftContent !== savedContent;
 
@@ -133,6 +137,12 @@ export function WorkspaceFilesPanel({
 
   const saveCurrentFile = useCallback(async (): Promise<boolean> => {
     if (!sandbox || !openFilePath || saving) return false;
+    if (draftContent.length > 1_000_000) {
+      const msg = 'Files larger than 1,000,000 characters cannot be saved here.';
+      setFileError({ isForbidden: false, message: msg });
+      toast({ tone: 'danger', message: msg });
+      return false;
+    }
     setSaving(true);
     setFileError(null);
     try {
@@ -155,20 +165,52 @@ export function WorkspaceFilesPanel({
     }
   }, [draftContent, openFilePath, sandbox, saving, toast]);
 
-  // opens an empty, unsaved file; it is written when first saved
-  const startNewFile = () => {
-    const name = newName.trim();
-    if (!name || name.includes('..') || name.startsWith('/') || isDirty) return;
-    if (rawEntries.includes(name)) {
-      void loadFile(`${dirPath}/${name}`);
-    } else {
-      setOpenFilePath(`${dirPath}/${name}`);
-      setSavedContent('');
-      setDraftContent('\n');
-      setFileError(null);
+  const handleRenameCurrentFile = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!sandbox || !openFilePath || fileActionBusy) return;
+    const nextPath = renameTarget.trim();
+    if (!nextPath || nextPath === openFilePath) {
+      setRenameOpen(false);
+      return;
     }
-    setNewName('');
-  };
+    setFileActionBusy(true);
+    setDialogError(null);
+    try {
+      await api.renameWorkspaceFile({ sandbox, path: openFilePath, to: nextPath });
+      setOpenFilePath(nextPath);
+      setRenameOpen(false);
+      setRefreshTick((n) => n + 1);
+      toast({ tone: 'success', message: `Renamed to ${nextPath}` });
+    } catch (err) {
+      const info = getWorkspaceErrorInfo(err);
+      setDialogError(info.message);
+      toast({ tone: 'danger', message: info.message });
+    } finally {
+      setFileActionBusy(false);
+    }
+  }, [fileActionBusy, openFilePath, renameTarget, sandbox, toast]);
+
+  const handleDeleteCurrentFile = useCallback(async () => {
+    if (!sandbox || !openFilePath || fileActionBusy) return;
+    const target = openFilePath;
+    setFileActionBusy(true);
+    setDialogError(null);
+    try {
+      await api.deleteWorkspaceFile(sandbox, target);
+      setDeleteOpen(false);
+      setOpenFilePath(null);
+      setSavedContent('');
+      setDraftContent('');
+      setRefreshTick((n) => n + 1);
+      toast({ tone: 'info', message: `Deleted ${target}` });
+    } catch (err) {
+      const info = getWorkspaceErrorInfo(err);
+      setDialogError(info.message);
+      toast({ tone: 'danger', message: info.message });
+    } finally {
+      setFileActionBusy(false);
+    }
+  }, [fileActionBusy, openFilePath, sandbox, toast]);
 
   const executeAction = useCallback(
     async (action: PendingAction) => {
@@ -287,25 +329,6 @@ export function WorkspaceFilesPanel({
             ))}
           </nav>
 
-          <form
-            className="flex items-center gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              startNewFile();
-            }}
-          >
-            <input
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              aria-label="New file name"
-              placeholder="default.nix"
-              className="min-w-0 flex-1 rounded-[6px] border border-border bg-bg px-2 py-1 font-mono text-xs text-text"
-            />
-            <Button type="submit" variant="secondary" size="sm" disabled={!newName.trim() || isDirty}>
-              New file
-            </Button>
-          </form>
-
           {/* Directory listing */}
           {listLoading ? (
             <div className="space-y-1.5" aria-busy="true">
@@ -401,6 +424,34 @@ export function WorkspaceFilesPanel({
                         >
                           <Save className="h-3.5 w-3.5" />
                           {saving ? 'Saving...' : 'Save'}
+                        </Button>
+                        <Button
+                          variant="quiet"
+                          size="icon"
+                          aria-label="Rename file"
+                          title="Rename file"
+                          disabled={saving || fileActionBusy}
+                          onClick={() => {
+                            setRenameTarget(openFilePath);
+                            setDialogError(null);
+                            setRenameOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          variant="quiet"
+                          size="icon"
+                          aria-label="Delete file"
+                          title="Delete file"
+                          disabled={saving || fileActionBusy}
+                          className="hover:text-danger"
+                          onClick={() => {
+                            setDialogError(null);
+                            setDeleteOpen(true);
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                         <Button
                           variant="quiet"
@@ -513,6 +564,118 @@ export function WorkspaceFilesPanel({
                 }}
               >
                 {saving ? 'Saving...' : 'Save and continue'}
+              </Button>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
+      {/* Rename file dialog */}
+      <Dialog.Root
+        open={renameOpen}
+        onOpenChange={(open) => {
+          if (!open && !fileActionBusy) setRenameOpen(false);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(430px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border-strong bg-raised p-5 shadow-2xl">
+            <form onSubmit={handleRenameCurrentFile} className="space-y-4">
+              <div>
+                <Dialog.Title className="font-display text-lg font-bold text-text">
+                  Rename file
+                </Dialog.Title>
+                <Dialog.Description className="mt-1 text-sm text-muted">
+                  Enter the new path for{' '}
+                  <code className="font-mono text-text">{openFilePath}</code>.
+                </Dialog.Description>
+              </div>
+              {dialogError && (
+                <p
+                  role="alert"
+                  className="rounded-[8px] border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger"
+                >
+                  {dialogError}
+                </p>
+              )}
+              <Input
+                value={renameTarget}
+                onChange={(e) => setRenameTarget(e.target.value)}
+                aria-label="New file path"
+                className="font-mono text-xs"
+                autoFocus
+              />
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  disabled={fileActionBusy}
+                  onClick={() => setRenameOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  type="submit"
+                  disabled={fileActionBusy || !renameTarget.trim()}
+                >
+                  {fileActionBusy ? 'Renaming...' : 'Rename'}
+                </Button>
+              </div>
+            </form>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
+      {/* Delete file dialog */}
+      <Dialog.Root
+        open={deleteOpen}
+        onOpenChange={(open) => {
+          if (!open && !fileActionBusy) setDeleteOpen(false);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(430px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-danger/50 bg-raised p-5 shadow-2xl">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-danger shrink-0 mt-0.5" />
+              <div>
+                <Dialog.Title className="font-display text-lg font-bold text-text">
+                  Delete file
+                </Dialog.Title>
+                <Dialog.Description className="mt-1 text-sm text-muted">
+                  Remove <code className="font-mono text-text">{openFilePath}</code>{' '}
+                  from sandbox <code className="font-mono text-text">{sandbox}</code>?
+                  This cannot be undone.
+                </Dialog.Description>
+              </div>
+            </div>
+            {dialogError && (
+              <p
+                role="alert"
+                className="mt-3 rounded-[8px] border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger"
+              >
+                {dialogError}
+              </p>
+            )}
+            <div className="mt-5 flex justify-end gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={fileActionBusy}
+                onClick={() => setDeleteOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                disabled={fileActionBusy}
+                onClick={() => void handleDeleteCurrentFile()}
+              >
+                {fileActionBusy ? 'Deleting...' : 'Delete file'}
               </Button>
             </div>
           </Dialog.Content>
