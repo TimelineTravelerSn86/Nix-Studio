@@ -214,12 +214,15 @@ export function ProjectsView() {
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 sm:px-6 py-7 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-text">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted">
+            Workspace
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-text leading-[1.1]">
             Projects
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="text-sm text-muted">
             Create flake projects from templates, import Git repositories, inspect outputs, and run Nix actions in your sandbox.
           </p>
         </div>
@@ -233,7 +236,7 @@ export function ProjectsView() {
                 setSelectedSandbox(e.target.value);
                 setSelectedProject(null);
               }}
-              className="h-9 rounded-[6px] border border-border bg-surface px-2.5 font-mono text-xs text-text"
+              className="h-9 rounded-[6px] border border-border hover:border-border-strong bg-surface px-2.5 font-mono text-xs text-text transition-colors"
             >
               {sandboxes.map((sb) => (
                 <option key={sb} value={sb}>
@@ -264,10 +267,10 @@ export function ProjectsView() {
             New project
           </Button>
         </div>
-      </div>
+      </header>
 
       {lastImport && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-success/40 bg-success/10 px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-success/30 bg-success/[0.06] px-4 py-3 text-xs">
           <div className="min-w-0 space-y-0.5">
             <div className="font-medium text-success">Repository clone started in terminal</div>
             <code className="block font-mono text-text truncate">{lastImport.command}</code>
@@ -337,8 +340,8 @@ export function ProjectsView() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8 items-start border-t border-border pt-6">
-          <aside className="lg:border-e lg:border-border lg:pe-5 space-y-2">
+        <div className="grid grid-cols-1 lg:grid-cols-[248px_1fr] gap-6 items-start">
+          <aside className="panel-surface rounded-[14px] border border-border p-3 space-y-2">
             <div className="flex items-center justify-between px-2">
               <span className="text-xs font-medium text-muted tabular-nums">
                 {projects.length} {projects.length === 1 ? 'project' : 'projects'}
@@ -399,7 +402,7 @@ export function ProjectsView() {
       <Dialog.Root open={createOpen} onOpenChange={setCreateOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl panel-surface">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border bg-surface p-5 shadow-2xl panel-surface outline-none focus:outline-none focus-visible:outline-none">
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
                 <Dialog.Title className="font-display text-lg font-bold text-text">
@@ -464,7 +467,7 @@ export function ProjectsView() {
       <Dialog.Root open={importOpen} onOpenChange={setImportOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(460px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl panel-surface">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(460px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border bg-surface p-5 shadow-2xl panel-surface outline-none focus:outline-none focus-visible:outline-none">
             <form onSubmit={handleImport} className="space-y-4">
               <div>
                 <Dialog.Title className="font-display text-lg font-bold text-text">
@@ -520,7 +523,7 @@ export function ProjectsView() {
       <Dialog.Root open={renameOpen} onOpenChange={setRenameOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl panel-surface">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border bg-surface p-5 shadow-2xl panel-surface outline-none focus:outline-none focus-visible:outline-none">
             <form onSubmit={handleRename} className="space-y-4">
               <Dialog.Title className="font-display text-lg font-bold text-text">
                 Rename project
@@ -551,7 +554,7 @@ export function ProjectsView() {
       <Dialog.Root open={deleteOpen} onOpenChange={setDeleteOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-danger/35 bg-raised p-5 shadow-2xl panel-surface">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-danger/35 bg-surface p-5 shadow-2xl panel-surface outline-none focus:outline-none focus-visible:outline-none">
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-danger shrink-0 mt-0.5" />
               <div>
