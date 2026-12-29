@@ -375,12 +375,15 @@ export function TerminalView() {
     <div className="mx-auto max-w-[1440px] px-4 py-6 space-y-4">
       {/* Page header & sandbox/session controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted">
+            Workspace
+          </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-text">
+            <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-text leading-[1.1]">
               Terminal
             </h1>
-            <StatusChip tone="success" icon={<Cpu className="h-3 w-3" />}>
+            <StatusChip tone="success" icon={<Cpu className="h-3 w-3" strokeWidth={1.5} />}>
               Real Nix
             </StatusChip>
             {activeSession && (
@@ -392,12 +395,17 @@ export function TerminalView() {
                       ? 'danger'
                       : 'warning'
                 }
+                icon={
+                  effectiveStatus === 'Connected' ? (
+                    <span className="h-1.5 w-1.5 rounded-full bg-success nix-status-dot" aria-hidden="true" />
+                  ) : undefined
+                }
               >
                 <span role="status">{effectiveStatus}</span>
               </StatusChip>
             )}
           </div>
-          <p className="mt-1 text-sm text-muted">
+          <p className="text-sm text-muted">
             Interactive NixOS sandbox shells with live resource stats and{' '}
             <code className="font-mono text-xs">/root</code> file editing.
           </p>
@@ -698,7 +706,7 @@ export function TerminalView() {
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px]" />
-          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl">
+          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border bg-surface p-5 shadow-2xl outline-none focus:outline-none focus-visible:outline-none">
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
               <div>

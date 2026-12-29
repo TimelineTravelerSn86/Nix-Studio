@@ -266,7 +266,7 @@ export function WorkspaceFilesPanel({
     <section
       ref={panelRef}
       aria-label="Workspace files"
-      className="panel-surface rounded-[12px] border border-border bg-surface p-4 space-y-3"
+      className="panel-surface rounded-[14px] border border-border p-4 space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -514,7 +514,7 @@ export function WorkspaceFilesPanel({
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px]" />
-          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(430px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl">
+          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(430px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border bg-surface p-5 shadow-2xl outline-none focus:outline-none focus-visible:outline-none">
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
               <div>
@@ -579,7 +579,7 @@ export function WorkspaceFilesPanel({
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px]" />
-          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(430px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl">
+          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(430px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border bg-surface p-5 shadow-2xl outline-none focus:outline-none focus-visible:outline-none">
             <form onSubmit={handleRenameCurrentFile} className="space-y-4">
               <div>
                 <Dialog.Title className="font-display text-lg font-bold text-text">
@@ -638,7 +638,7 @@ export function WorkspaceFilesPanel({
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px]" />
-          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(430px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-danger/35 bg-raised p-5 shadow-2xl">
+          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(430px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-danger/35 bg-surface p-5 shadow-2xl outline-none focus:outline-none focus-visible:outline-none">
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-danger shrink-0 mt-0.5" />
               <div>

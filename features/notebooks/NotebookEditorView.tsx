@@ -938,9 +938,9 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
   }
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-3.5rem)]">
+    <div className="flex flex-col min-h-[calc(100vh-3rem)]">
       {/* Editor toolbar */}
-      <div className="sticky top-14 z-20 border-b border-border bg-bg/95 backdrop-blur-sm px-4 py-2.5">
+      <div className="sticky top-12 z-20 border-b border-border bg-bg/90 backdrop-blur-md px-4 py-2.5">
         <div className="mx-auto max-w-[1160px] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <Link
@@ -1031,7 +1031,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                 <DropdownMenu.Content
                   align="end"
                   sideOffset={6}
-                  className="z-50 min-w-[160px] rounded-[10px] border border-border bg-raised p-1 shadow-lg text-sm"
+                  className="z-50 min-w-[168px] rounded-[10px] border border-border bg-surface p-1 shadow-xl text-sm panel-surface outline-none focus:outline-none focus-visible:outline-none"
                 >
                   <DropdownMenu.Item
                     onSelect={() => handleExport('ipynb')}
@@ -1065,7 +1065,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                 <DropdownMenu.Content
                   align="end"
                   sideOffset={6}
-                  className="z-50 min-w-[180px] rounded-[10px] border border-border bg-raised p-1 shadow-lg text-sm"
+                  className="z-50 min-w-[188px] rounded-[10px] border border-border bg-surface p-1 shadow-xl text-sm panel-surface outline-none focus:outline-none focus-visible:outline-none"
                 >
                   <DropdownMenu.Item
                     onSelect={() => flushPendingEdits()}
@@ -1098,7 +1098,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
       <div className="mx-auto w-full max-w-[1160px] flex gap-8 px-4 sm:px-6 py-6">
         {/* Outline (hidden below 1100px) */}
         <aside className="hidden min-[1100px]:block w-[190px] shrink-0">
-          <div className="sticky top-[132px] space-y-4">
+          <div className="sticky top-[116px] space-y-4">
             <div>
               <h2 className="text-xs font-medium text-muted mb-2">Outline</h2>
               <ol className="space-y-1 text-xs">
@@ -1212,12 +1212,12 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                   }
                 }}
                 onClick={() => setSelectedCellId(cell.id)}
-                className={`group rounded-[10px] border overflow-hidden transition-[border-color,background-color,box-shadow] duration-150 ${
+                className={`group rounded-[12px] border overflow-hidden transition-[border-color,background-color,box-shadow] duration-150 ${
                   isRunning
-                    ? 'border-brand/70 bg-surface ring-1 ring-brand/30'
+                    ? 'border-brand/70 bg-surface ring-1 ring-brand/30 shadow-[inset_0_1px_0_var(--panel-highlight)]'
                     : isSelected
                       ? 'border-border-strong bg-surface shadow-[inset_0_1px_0_var(--panel-highlight)]'
-                      : 'border-border bg-surface/75 hover:border-border-strong/70'
+                      : 'border-border bg-surface/80 hover:border-border-strong/70'
                 }`}
               >
                 {/* Cell header */}
@@ -1435,7 +1435,7 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                 )}
 
                 {bashBlocked && (
-                  <div className="border-t border-border bg-warning/10 px-3 py-2 text-xs text-warning">
+                  <div className="border-t border-warning/25 bg-warning/[0.06] px-3 py-2 text-xs text-warning">
                     Bash needs a signed-in account. Sign in with a member account to run shell
                     cells.
                   </div>
@@ -1596,8 +1596,8 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
       {/* 409 Conflict Dialog */}
       <Dialog.Root open={Boolean(conflictServer)}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-danger/60 bg-raised p-6 shadow-2xl space-y-4">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-danger/45 bg-surface p-6 shadow-2xl space-y-4 panel-surface outline-none focus:outline-none focus-visible:outline-none">
             <Dialog.Title className="font-display text-lg font-bold text-text flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-danger" />
               Notebook changed elsewhere

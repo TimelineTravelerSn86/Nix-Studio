@@ -207,7 +207,7 @@ export function ProjectDetailPanel({
       </div>
 
       {lastStarted && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-success/40 bg-success/10 px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-success/30 bg-success/[0.06] px-3.5 py-2.5 text-xs">
           <div className="min-w-0 space-y-0.5">
             <div className="font-medium text-success">Command started in terminal</div>
             <code className="block font-mono text-text truncate">{lastStarted.command}</code>
@@ -265,7 +265,7 @@ export function ProjectDetailPanel({
             {PROJECT_ACTIONS.map((action) => (
               <div
                 key={action.id}
-                className="flex flex-col justify-between gap-3 rounded-[8px] bg-surface p-3.5 panel-surface border border-border/80 hover:border-border-strong/70 transition-colors"
+                className="flex flex-col justify-between gap-3 rounded-[12px] p-4 panel-surface border border-border hover:border-border-strong transition-colors"
               >
                 <div>
                   <div className="font-medium text-sm text-text">{action.label}</div>
@@ -309,7 +309,7 @@ export function ProjectDetailPanel({
             <ErrorState message={inspectError} onRetry={() => void handleInspect()} />
           ) : details ? (
             <div className="space-y-4">
-              <div className="rounded-[8px] border border-border bg-bg/50 p-3.5 space-y-1.5 text-xs">
+              <div className="panel-surface rounded-[12px] border border-border p-4 space-y-1.5 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono font-semibold text-text">{details.path}</span>
                   <StatusChip tone="teal">{details.system}</StatusChip>
@@ -325,7 +325,7 @@ export function ProjectDetailPanel({
                 {details.outputs.length === 0 ? (
                   <p className="text-xs text-muted">No outputs reported.</p>
                 ) : (
-                  <div className="rounded-[8px] border border-border bg-bg/40 divide-y divide-border">
+                  <div className="panel-surface rounded-[12px] border border-border divide-y divide-border overflow-hidden">
                     {details.outputs.map((out, i) => (
                       <div
                         key={`${out.kind}-${out.name}-${i}`}
@@ -347,7 +347,7 @@ export function ProjectDetailPanel({
                 {details.inputs.length === 0 ? (
                   <p className="text-xs text-muted">No locked inputs.</p>
                 ) : (
-                  <div className="rounded-[8px] border border-border bg-bg/40 overflow-x-auto">
+                  <div className="panel-surface rounded-[12px] border border-border overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead className="border-b border-border bg-raised/50 text-muted">
                         <tr>
@@ -398,7 +398,7 @@ export function ProjectDetailPanel({
           ) : problemsError ? (
             <ErrorState message={problemsError} onRetry={() => void handleProblems()} />
           ) : problems && problems.length === 0 ? (
-            <div className="rounded-[8px] border border-success/40 bg-success/10 px-3.5 py-3 text-xs text-success">
+            <div className="rounded-[10px] border border-success/30 bg-success/[0.06] px-3.5 py-3 text-xs text-success">
               No problems found.
             </div>
           ) : problems ? (
@@ -406,7 +406,7 @@ export function ProjectDetailPanel({
               {problems.map((p, i) => (
                 <li
                   key={i}
-                  className="flex items-start gap-2.5 rounded-[8px] border border-danger/40 bg-bg/50 px-3 py-2.5 text-xs"
+                  className="flex items-start gap-2.5 rounded-[10px] border border-danger/30 bg-danger/[0.06] px-3.5 py-2.5 text-xs"
                 >
                   <AlertTriangle className="h-4 w-4 text-danger shrink-0 mt-0.5" />
                   <div className="min-w-0 space-y-0.5">
@@ -452,7 +452,7 @@ export function ProjectDetailPanel({
             searchResults.length === 0 ? (
               <p className="text-xs text-muted">No matching {searchKind} found.</p>
             ) : (
-              <div className="rounded-[8px] border border-border bg-bg/40 divide-y divide-border max-h-[360px] overflow-y-auto">
+              <div className="panel-surface rounded-[12px] border border-border divide-y divide-border max-h-[360px] overflow-y-auto">
                 {searchResults.map((match) => (
                   <div key={match.name} className="px-3 py-2.5 text-xs space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">

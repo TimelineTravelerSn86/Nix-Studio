@@ -170,6 +170,48 @@ h1, h2, .font-display {
   }
 }
 
+/* Restrained architectural grid & ambient wash for the signed-in studio workspace */
+.studio-backdrop {
+  position: relative;
+  overflow-x: clip;
+}
+
+.studio-backdrop::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  height: 360px;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.55;
+  mask-image: radial-gradient(ellipse 85% 95% at 50% 0%, black 10%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 95% at 50% 0%, black 10%, transparent 80%);
+}
+
+.studio-backdrop::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: -120px;
+  height: 340px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.42;
+  background:
+    radial-gradient(ellipse 50% 60% at 80% 10%, var(--hero-glow), transparent 72%),
+    radial-gradient(ellipse 42% 55% at 15% 18%, var(--hero-glow-secondary), transparent 72%);
+}
+
+.studio-backdrop > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* Closing band ambient dual-glow */
 .closing-aurora {
   position: relative;

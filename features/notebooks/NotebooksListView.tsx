@@ -169,12 +169,15 @@ export function NotebooksListView() {
 
   return (
     <div className="mx-auto max-w-[1080px] px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-text">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted">
+            Workspace
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-text leading-[1.1]">
             Notebooks
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="text-sm text-muted">
             Write Nix, Bash and Markdown cells with shared definitions, saved output and revision tracking.
           </p>
         </div>
@@ -188,7 +191,7 @@ export function NotebooksListView() {
             New notebook
           </Button>
         </div>
-      </div>
+      </header>
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
@@ -261,24 +264,24 @@ export function NotebooksListView() {
       ) : (
         <>
           {/* Wide table */}
-          <div className="hidden md:block border-t border-border overflow-x-auto">
+          <div className="hidden md:block panel-surface rounded-[14px] border border-border overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-border text-xs text-muted">
+              <thead className="border-b border-border bg-raised/45 text-xs text-muted">
                 <tr>
-                  <th className="py-2.5 pe-4 text-start font-medium">Title</th>
+                  <th className="py-2.5 ps-4 pe-4 text-start font-medium">Title</th>
                   <th className="py-2.5 px-4 text-start font-medium">Tags</th>
                   <th className="py-2.5 px-4 text-end font-medium">Cells</th>
                   <th className="py-2.5 px-4 text-end font-medium">Updated</th>
-                  <th className="py-2.5 ps-4 text-end font-medium">Actions</th>
+                  <th className="py-2.5 ps-4 pe-4 text-end font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {items.map((nb) => (
                   <tr key={nb.id} className="group hover:bg-raised/45 transition-colors">
-                    <td className="py-3 pe-4 font-medium">
+                    <td className="py-3 ps-4 pe-4 font-medium">
                       <Link
                         href={`/app/notebooks/${nb.id}`}
-                        className="text-text hover:text-link transition-colors"
+                        className="text-text hover:text-brand transition-colors"
                       >
                         {nb.title}
                       </Link>
@@ -292,7 +295,7 @@ export function NotebooksListView() {
                     <td className="py-3 px-4 text-end tabular-nums text-muted text-xs">
                       {formatRelativeTime(nb.updated_at)}
                     </td>
-                    <td className="py-3 ps-4 text-end">
+                    <td className="py-3 ps-4 pe-4 text-end">
                       <div className="inline-flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-150">
                         <Button
                           variant="quiet"
@@ -322,7 +325,7 @@ export function NotebooksListView() {
           </div>
 
           {/* Narrow list */}
-          <ul className="md:hidden divide-y divide-border border-t border-border">
+          <ul className="md:hidden panel-surface rounded-[14px] border border-border divide-y divide-border overflow-hidden">
             {items.map((nb) => (
               <li key={nb.id} className="p-4 flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -396,7 +399,7 @@ export function NotebooksListView() {
       <Dialog.Root open={importOpen} onOpenChange={setImportOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-6 shadow-2xl space-y-4 panel-surface">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border bg-surface p-6 shadow-2xl space-y-4 panel-surface outline-none focus:outline-none focus-visible:outline-none">
             <div className="flex items-center justify-between">
               <Dialog.Title className="font-display text-lg font-bold text-text">
                 Import notebook
@@ -433,9 +436,9 @@ export function NotebooksListView() {
               />
             </label>
             {importWarnings.length > 0 && (
-              <div className="rounded-[6px] border border-warning/50 bg-warning/10 p-3 text-xs text-warning space-y-1">
+              <div className="rounded-[8px] border border-warning/30 bg-warning/[0.06] p-3 text-xs text-warning space-y-1">
                 <div className="font-semibold flex items-center gap-1.5">
-                  <AlertTriangle className="h-3.5 w-3.5" />
+                  <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.5} />
                   Import warnings
                 </div>
                 <ul className="list-disc ps-4">
@@ -453,7 +456,7 @@ export function NotebooksListView() {
       <Dialog.Root open={Boolean(deleteTarget)} onOpenChange={(o) => !o && setDeleteTarget(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-6 shadow-2xl space-y-4 panel-surface">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border bg-surface p-6 shadow-2xl space-y-4 panel-surface outline-none focus:outline-none focus-visible:outline-none">
             <Dialog.Title className="font-display text-lg font-bold text-text">
               Delete notebook
             </Dialog.Title>

@@ -96,8 +96,8 @@ export function CatalogDetailView({ entryId }: { entryId: string }) {
           Back to catalog
         </Link>
 
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-text">
+        <div className="space-y-1.5">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-text leading-[1.1]">
             {entry.title}
           </h1>
           <p className="mt-2 text-base text-muted">{entry.summary}</p>
@@ -122,7 +122,7 @@ export function CatalogDetailView({ entryId }: { entryId: string }) {
                 aria-label="Choose notebook to add cells to"
                 value={selectedNotebookId}
                 onChange={(e) => setSelectedNotebookId(e.target.value)}
-                className="h-9 rounded-[6px] border border-border-strong bg-surface px-3 text-sm text-text"
+                className="h-9 rounded-[6px] border border-border hover:border-border-strong bg-surface px-3 text-sm text-text transition-colors"
               >
                 <option value="">Add to notebook...</option>
                 {notebooks.map((nb) => (
@@ -166,7 +166,7 @@ export function CatalogDetailView({ entryId }: { entryId: string }) {
         {entry.cells.map((cell, idx) => (
           <div
             key={idx}
-            className="rounded-[10px] border border-border bg-surface overflow-hidden"
+            className="panel-surface rounded-[14px] border border-border overflow-hidden"
           >
             {cell.kind === 'markdown' ? (
               <div className="px-5 py-4">
