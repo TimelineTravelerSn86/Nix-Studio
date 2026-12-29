@@ -203,7 +203,7 @@
                 ],
                 "responses": {
                     "303": {
-                        "description": "Redirects to the front end, with ?auth_error=… on failure."
+                        "description": "Redirects to the front end, with ?auth_error=\u2026 on failure."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -2889,6 +2889,694 @@
                 }
             }
         },
+        "/api/projects/templates": {
+            "get": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Starting points",
+                "operationId": "templates_api_projects_templates_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/TemplateOut"
+                                    },
+                                    "type": "array",
+                                    "title": "Response Templates Api Projects Templates Get"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/projects": {
+            "get": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Projects in a sandbox",
+                "operationId": "list_projects_api_projects_get",
+                "parameters": [
+                    {
+                        "name": "sandbox",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "main",
+                            "title": "Sandbox"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "title": "Response List Projects Api Projects Get"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Create a project from a template",
+                "operationId": "create_project_api_projects_post",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/NewProject"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "title": "Response Create Project Api Projects Post"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/projects/import": {
+            "post": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Clone a Git repository in a terminal",
+                "operationId": "import_project_api_projects_import_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Import"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "202": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StartedOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/projects/{name}/inspect": {
+            "post": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Outputs and locked inputs of a flake",
+                "operationId": "inspect_project_api_projects__name__inspect_post",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Name"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Where"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailsOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/projects/{name}/run": {
+            "post": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Type a Nix command into the project's terminal",
+                "operationId": "run_project_api_projects__name__run_post",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Name"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Run"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StartedOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/projects/{name}": {
+            "delete": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Delete a project and its files",
+                "operationId": "delete_project_api_projects__name__delete",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Name"
+                        }
+                    },
+                    {
+                        "name": "sandbox",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "main",
+                            "title": "Sandbox"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/projects/{name}/rename": {
+            "post": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Rename a project",
+                "operationId": "rename_project_api_projects__name__rename_post",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Name"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Rename"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/projects/{name}/problems": {
+            "post": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Syntax errors and undefined names",
+                "operationId": "project_problems_api_projects__name__problems_post",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Name"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Where"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ProblemOut"
+                                    },
+                                    "title": "Response Project Problems Api Projects  Name  Problems Post"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/projects/{name}/search": {
+            "post": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "Packages or NixOS options of the project's nixpkgs",
+                "operationId": "search_project_api_projects__name__search_post",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Name"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Search"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MatchOut"
+                                    },
+                                    "title": "Response Search Project Api Projects  Name  Search Post"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/projects/{name}/download": {
+            "get": {
+                "tags": [
+                    "projects"
+                ],
+                "summary": "The source, or the last build's result",
+                "operationId": "download_project_api_projects__name__download_get",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Name"
+                        }
+                    },
+                    {
+                        "name": "what",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "enum": [
+                                "source",
+                                "result"
+                            ],
+                            "type": "string",
+                            "default": "source",
+                            "title": "What"
+                        }
+                    },
+                    {
+                        "name": "sandbox",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "main",
+                            "title": "Sandbox"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/notebooks/{notebook_id}/share": {
+            "post": {
+                "tags": [
+                    "share"
+                ],
+                "summary": "Make a link to a notebook (replaces the earlier one)",
+                "operationId": "create_link_api_notebooks__notebook_id__share_post",
+                "parameters": [
+                    {
+                        "name": "notebook_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Notebook Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LinkOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "share"
+                ],
+                "summary": "Turn the link off",
+                "operationId": "revoke_link_api_notebooks__notebook_id__share_delete",
+                "parameters": [
+                    {
+                        "name": "notebook_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Notebook Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/shared/{token}": {
+            "get": {
+                "tags": [
+                    "share"
+                ],
+                "summary": "Read a shared notebook",
+                "operationId": "read_shared_api_shared__token__get",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Token"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SharedOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/shared/{token}/copy": {
+            "post": {
+                "tags": [
+                    "share"
+                ],
+                "summary": "Copy a shared notebook into your own",
+                "operationId": "copy_shared_api_shared__token__copy_post",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Token"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CopyOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/workspace/tickets": {
             "post": {
                 "tags": [
@@ -3296,6 +3984,85 @@
                     }
                 },
                 "x-scope": "run"
+            },
+            "delete": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Delete File",
+                "operationId": "delete_file_api_workspace_file_delete",
+                "parameters": [
+                    {
+                        "name": "path",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "Path"
+                        }
+                    },
+                    {
+                        "name": "sandbox",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "main",
+                            "title": "Sandbox"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
+            }
+        },
+        "/api/workspace/file/rename": {
+            "post": {
+                "tags": [
+                    "workspace"
+                ],
+                "summary": "Rename File",
+                "operationId": "rename_file_api_workspace_file_rename_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Renamed"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-scope": "run"
             }
         },
         "/api/workspace/closure": {
@@ -3391,274 +4158,26 @@
                 },
                 "x-scope": "run"
             }
-        },
-        "/api/projects/templates": {
-            "get": {
-                "tags": [
-                    "projects"
-                ],
-                "summary": "Starting points",
-                "operationId": "templates_api_projects_templates_get",
-                "responses": {
-                    "200": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "items": {
-                                        "$ref": "#/components/schemas/TemplateOut"
-                                    },
-                                    "type": "array",
-                                    "title": "Response Templates Api Projects Templates Get"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/projects": {
-            "get": {
-                "tags": [
-                    "projects"
-                ],
-                "summary": "Projects in a sandbox",
-                "operationId": "list_projects_api_projects_get",
-                "parameters": [
-                    {
-                        "name": "sandbox",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "string",
-                            "default": "main",
-                            "title": "Sandbox"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "title": "Response List Projects Api Projects Get"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "projects"
-                ],
-                "summary": "Create a project from a template",
-                "operationId": "create_project_api_projects_post",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/NewProject"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "title": "Response Create Project Api Projects Post"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-scope": "run"
-            }
-        },
-        "/api/projects/import": {
-            "post": {
-                "tags": [
-                    "projects"
-                ],
-                "summary": "Clone a Git repository in a terminal",
-                "operationId": "import_project_api_projects_import_post",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Import"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "202": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/StartedOut"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-scope": "run"
-            }
-        },
-        "/api/projects/{name}/inspect": {
-            "post": {
-                "tags": [
-                    "projects"
-                ],
-                "summary": "Outputs and locked inputs of a flake",
-                "operationId": "inspect_project_api_projects__name__inspect_post",
-                "parameters": [
-                    {
-                        "name": "name",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "title": "Name"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Where"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/DetailsOut"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-scope": "run"
-            }
-        },
-        "/api/projects/{name}/run": {
-            "post": {
-                "tags": [
-                    "projects"
-                ],
-                "summary": "Type a Nix command into the project's terminal",
-                "operationId": "run_project_api_projects__name__run_post",
-                "parameters": [
-                    {
-                        "name": "name",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "title": "Name"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/Run"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "202": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/StartedOut"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                },
-                "x-scope": "run"
-            }
         }
     },
     "components": {
         "schemas": {
+            "Action": {
+                "type": "string",
+                "enum": [
+                    "build",
+                    "run",
+                    "develop",
+                    "check",
+                    "show",
+                    "update",
+                    "format",
+                    "lint",
+                    "evaluate"
+                ],
+                "title": "Action",
+                "description": "What can be done with a project; each is one Nix command, shown to the person."
+            },
             "AnalyzeIn": {
                 "properties": {
                     "data": {
@@ -4014,7 +4533,7 @@
                     },
                     "outputs": {
                         "items": {
-                            "$ref": "#/components/schemas/OutputOut"
+                            "$ref": "#/components/schemas/nixstudio__api__schemas__OutputOut"
                         },
                         "type": "array",
                         "title": "Outputs"
@@ -4392,6 +4911,19 @@
                 ],
                 "title": "CommandOut"
             },
+            "CopyOut": {
+                "properties": {
+                    "notebook_id": {
+                        "type": "string",
+                        "title": "Notebook Id"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "notebook_id"
+                ],
+                "title": "CopyOut"
+            },
             "DemoIn": {
                 "properties": {
                     "password": {
@@ -4494,6 +5026,55 @@
                     "b"
                 ],
                 "title": "DerivationDiffIn"
+            },
+            "DetailsOut": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "path": {
+                        "type": "string",
+                        "title": "Path"
+                    },
+                    "description": {
+                        "type": "string",
+                        "title": "Description"
+                    },
+                    "system": {
+                        "type": "string",
+                        "title": "System"
+                    },
+                    "outputs": {
+                        "items": {
+                            "$ref": "#/components/schemas/nixstudio__api__project_routes__OutputOut"
+                        },
+                        "type": "array",
+                        "title": "Outputs"
+                    },
+                    "inputs": {
+                        "items": {
+                            "$ref": "#/components/schemas/InputOut"
+                        },
+                        "type": "array",
+                        "title": "Inputs"
+                    },
+                    "formatter": {
+                        "type": "boolean",
+                        "title": "Formatter"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "path",
+                    "description",
+                    "system",
+                    "outputs",
+                    "inputs",
+                    "formatter"
+                ],
+                "title": "DetailsOut"
             },
             "DiffStatusOut": {
                 "properties": {
@@ -4929,6 +5510,31 @@
                 ],
                 "title": "HistoryEntryOut"
             },
+            "Import": {
+                "properties": {
+                    "sandbox": {
+                        "type": "string",
+                        "title": "Sandbox",
+                        "default": "main"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "title": "Name"
+                    },
+                    "url": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "title": "Url"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "url"
+                ],
+                "title": "Import"
+            },
             "ImportIn": {
                 "properties": {
                     "content": {
@@ -5092,6 +5698,34 @@
                 ],
                 "title": "InjectionOut"
             },
+            "InputOut": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "source": {
+                        "type": "string",
+                        "title": "Source"
+                    },
+                    "revision": {
+                        "type": "string",
+                        "title": "Revision"
+                    },
+                    "modified": {
+                        "type": "integer",
+                        "title": "Modified"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "source",
+                    "revision",
+                    "modified"
+                ],
+                "title": "InputOut"
+            },
             "Installable": {
                 "properties": {
                     "sandbox": {
@@ -5172,6 +5806,19 @@
                 ],
                 "title": "Level"
             },
+            "LinkOut": {
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "title": "Token"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "token"
+                ],
+                "title": "LinkOut"
+            },
             "LoginSessionOut": {
                 "properties": {
                     "id": {
@@ -5211,6 +5858,29 @@
                     "current"
                 ],
                 "title": "LoginSessionOut"
+            },
+            "MatchOut": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "version": {
+                        "type": "string",
+                        "title": "Version"
+                    },
+                    "description": {
+                        "type": "string",
+                        "title": "Description"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "version",
+                    "description"
+                ],
+                "title": "MatchOut"
             },
             "MeOut": {
                 "properties": {
@@ -5261,6 +5931,31 @@
                 ],
                 "title": "Needs",
                 "description": "What an entry needs from the machine that runs it."
+            },
+            "NewProject": {
+                "properties": {
+                    "sandbox": {
+                        "type": "string",
+                        "title": "Sandbox",
+                        "default": "main"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "title": "Name"
+                    },
+                    "template": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "title": "Template"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "name",
+                    "template"
+                ],
+                "title": "NewProject"
             },
             "NewSandbox": {
                 "properties": {
@@ -5703,24 +6398,6 @@
                 "type": "object",
                 "title": "OpenIn"
             },
-            "OutputOut": {
-                "properties": {
-                    "stream": {
-                        "type": "string",
-                        "title": "Stream"
-                    },
-                    "text": {
-                        "type": "string",
-                        "title": "Text"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "stream",
-                    "text"
-                ],
-                "title": "OutputOut"
-            },
             "PageOut": {
                 "properties": {
                     "items": {
@@ -5751,6 +6428,34 @@
                     "offset"
                 ],
                 "title": "PageOut"
+            },
+            "ProblemOut": {
+                "properties": {
+                    "file": {
+                        "type": "string",
+                        "title": "File"
+                    },
+                    "line": {
+                        "type": "integer",
+                        "title": "Line"
+                    },
+                    "column": {
+                        "type": "integer",
+                        "title": "Column"
+                    },
+                    "message": {
+                        "type": "string",
+                        "title": "Message"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "file",
+                    "line",
+                    "column",
+                    "message"
+                ],
+                "title": "ProblemOut"
             },
             "ProviderOut": {
                 "properties": {
@@ -5800,6 +6505,71 @@
                     "demo"
                 ],
                 "title": "ProvidersOut"
+            },
+            "Rename": {
+                "properties": {
+                    "sandbox": {
+                        "type": "string",
+                        "title": "Sandbox",
+                        "default": "main"
+                    },
+                    "to": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "title": "To"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "to"
+                ],
+                "title": "Rename"
+            },
+            "Renamed": {
+                "properties": {
+                    "sandbox": {
+                        "type": "string",
+                        "title": "Sandbox",
+                        "default": "main"
+                    },
+                    "path": {
+                        "type": "string",
+                        "title": "Path"
+                    },
+                    "to": {
+                        "type": "string",
+                        "title": "To"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "path",
+                    "to"
+                ],
+                "title": "Renamed"
+            },
+            "Run": {
+                "properties": {
+                    "sandbox": {
+                        "type": "string",
+                        "title": "Sandbox",
+                        "default": "main"
+                    },
+                    "action": {
+                        "$ref": "#/components/schemas/Action"
+                    },
+                    "output": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "title": "Output",
+                        "default": "default"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "action"
+                ],
+                "title": "Run"
             },
             "RunAllIn": {
                 "properties": {
@@ -5933,6 +6703,35 @@
                     "queue_size"
                 ],
                 "title": "RunnerStatusOut"
+            },
+            "Search": {
+                "properties": {
+                    "sandbox": {
+                        "type": "string",
+                        "title": "Sandbox",
+                        "default": "main"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "packages",
+                            "options"
+                        ],
+                        "title": "Kind",
+                        "default": "packages"
+                    },
+                    "term": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "minLength": 2,
+                        "title": "Term"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "term"
+                ],
+                "title": "Search"
             },
             "SearchHitOut": {
                 "properties": {
@@ -6069,6 +6868,55 @@
                 ],
                 "title": "SessionOut"
             },
+            "SharedCellOut": {
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "title": "Kind"
+                    },
+                    "source": {
+                        "type": "string",
+                        "title": "Source"
+                    },
+                    "mode": {
+                        "type": "string",
+                        "title": "Mode"
+                    },
+                    "json_output": {
+                        "type": "boolean",
+                        "title": "Json Output"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "kind",
+                    "source",
+                    "mode",
+                    "json_output"
+                ],
+                "title": "SharedCellOut"
+            },
+            "SharedOut": {
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "title": "Title"
+                    },
+                    "cells": {
+                        "items": {
+                            "$ref": "#/components/schemas/SharedCellOut"
+                        },
+                        "type": "array",
+                        "title": "Cells"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "title",
+                    "cells"
+                ],
+                "title": "SharedOut"
+            },
             "SignedInOut": {
                 "properties": {
                     "user": {
@@ -6126,6 +6974,24 @@
                 "title": "SourceIn",
                 "description": "Where Nix data comes from: ``data`` (the text, or the parsed JSON, of the command's\noutput) wins; otherwise ``path`` names what to ask nix about, or ``sample:<name>``."
             },
+            "StartedOut": {
+                "properties": {
+                    "session": {
+                        "type": "string",
+                        "title": "Session"
+                    },
+                    "command": {
+                        "type": "string",
+                        "title": "Command"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "session",
+                    "command"
+                ],
+                "title": "StartedOut"
+            },
             "TagOut": {
                 "properties": {
                     "tag": {
@@ -6143,6 +7009,37 @@
                     "count"
                 ],
                 "title": "TagOut"
+            },
+            "TemplateOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id"
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Title"
+                    },
+                    "summary": {
+                        "type": "string",
+                        "title": "Summary"
+                    },
+                    "files": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "title": "Files"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "title",
+                    "summary",
+                    "files"
+                ],
+                "title": "TemplateOut"
             },
             "TerminalStatusOut": {
                 "properties": {
@@ -6443,31 +7340,6 @@
                 ],
                 "title": "WeightsOut"
             },
-            "NewProject": {
-                "properties": {
-                    "sandbox": {
-                        "type": "string",
-                        "title": "Sandbox",
-                        "default": "main"
-                    },
-                    "name": {
-                        "type": "string",
-                        "maxLength": 40,
-                        "title": "Name"
-                    },
-                    "template": {
-                        "type": "string",
-                        "maxLength": 40,
-                        "title": "Template"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "name",
-                    "template"
-                ],
-                "title": "NewProject"
-            },
             "Where": {
                 "properties": {
                     "sandbox": {
@@ -6478,194 +7350,6 @@
                 },
                 "type": "object",
                 "title": "Where"
-            },
-            "StartedOut": {
-                "properties": {
-                    "session": {
-                        "type": "string",
-                        "title": "Session"
-                    },
-                    "command": {
-                        "type": "string",
-                        "title": "Command"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "session",
-                    "command"
-                ],
-                "title": "StartedOut"
-            },
-            "TemplateOut": {
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "title": "Id"
-                    },
-                    "title": {
-                        "type": "string",
-                        "title": "Title"
-                    },
-                    "summary": {
-                        "type": "string",
-                        "title": "Summary"
-                    },
-                    "files": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array",
-                        "title": "Files"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "id",
-                    "title",
-                    "summary",
-                    "files"
-                ],
-                "title": "TemplateOut"
-            },
-            "DetailsOut": {
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "title": "Name"
-                    },
-                    "path": {
-                        "type": "string",
-                        "title": "Path"
-                    },
-                    "description": {
-                        "type": "string",
-                        "title": "Description"
-                    },
-                    "system": {
-                        "type": "string",
-                        "title": "System"
-                    },
-                    "outputs": {
-                        "items": {
-                            "$ref": "#/components/schemas/nixstudio__api__project_routes__OutputOut"
-                        },
-                        "type": "array",
-                        "title": "Outputs"
-                    },
-                    "inputs": {
-                        "items": {
-                            "$ref": "#/components/schemas/InputOut"
-                        },
-                        "type": "array",
-                        "title": "Inputs"
-                    },
-                    "formatter": {
-                        "type": "boolean",
-                        "title": "Formatter"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "name",
-                    "path",
-                    "description",
-                    "system",
-                    "outputs",
-                    "inputs",
-                    "formatter"
-                ],
-                "title": "DetailsOut"
-            },
-            "Run": {
-                "properties": {
-                    "sandbox": {
-                        "type": "string",
-                        "title": "Sandbox",
-                        "default": "main"
-                    },
-                    "action": {
-                        "$ref": "#/components/schemas/Action"
-                    },
-                    "output": {
-                        "type": "string",
-                        "maxLength": 80,
-                        "title": "Output",
-                        "default": "default"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "action"
-                ],
-                "title": "Run"
-            },
-            "Import": {
-                "properties": {
-                    "sandbox": {
-                        "type": "string",
-                        "title": "Sandbox",
-                        "default": "main"
-                    },
-                    "name": {
-                        "type": "string",
-                        "maxLength": 40,
-                        "title": "Name"
-                    },
-                    "url": {
-                        "type": "string",
-                        "maxLength": 300,
-                        "title": "Url"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "name",
-                    "url"
-                ],
-                "title": "Import"
-            },
-            "Action": {
-                "type": "string",
-                "enum": [
-                    "build",
-                    "run",
-                    "develop",
-                    "check",
-                    "show",
-                    "update",
-                    "format"
-                ],
-                "title": "Action",
-                "description": "What can be done with a project; each is one Nix command, shown to the person."
-            },
-            "InputOut": {
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "title": "Name"
-                    },
-                    "source": {
-                        "type": "string",
-                        "title": "Source"
-                    },
-                    "revision": {
-                        "type": "string",
-                        "title": "Revision"
-                    },
-                    "modified": {
-                        "type": "integer",
-                        "title": "Modified"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "name",
-                    "source",
-                    "revision",
-                    "modified"
-                ],
-                "title": "InputOut"
             },
             "nixstudio__api__project_routes__OutputOut": {
                 "properties": {
@@ -6687,6 +7371,24 @@
                     "kind",
                     "name",
                     "title"
+                ],
+                "title": "OutputOut"
+            },
+            "nixstudio__api__schemas__OutputOut": {
+                "properties": {
+                    "stream": {
+                        "type": "string",
+                        "title": "Stream"
+                    },
+                    "text": {
+                        "type": "string",
+                        "title": "Text"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "stream",
+                    "text"
                 ],
                 "title": "OutputOut"
             }
