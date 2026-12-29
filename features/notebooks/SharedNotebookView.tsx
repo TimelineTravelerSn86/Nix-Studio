@@ -113,9 +113,9 @@ export function SharedNotebookView({ token }: { token: string }) {
         {shared.cells.map((cell, idx) => (
           <article
             key={idx}
-            className="rounded-[10px] border border-border bg-surface overflow-hidden"
+            className="panel-surface rounded-[10px] border border-border bg-surface overflow-hidden"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-border bg-raised/40 px-3 py-1.5 text-xs">
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-raised/35 px-3.5 py-2 text-xs">
               <div className="flex items-center gap-2">
                 <span className="font-mono tabular-nums text-muted">[{idx + 1}]</span>
                 {cell.kind === 'nix' ? (
