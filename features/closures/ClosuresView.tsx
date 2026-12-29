@@ -264,9 +264,9 @@ export function ClosuresView() {
       </div>
 
       {/* Input panel */}
-      <section className="rounded-[10px] border border-border bg-surface p-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-[6px] border border-border bg-bg p-0.5 text-xs">
+      <section className="space-y-5 border-b border-border pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border">
+          <div className="flex flex-wrap gap-1 text-xs">
             {(
               [
                 { id: 'sample', label: 'Sample' },
@@ -279,8 +279,10 @@ export function ClosuresView() {
                 key={tab.id}
                 type="button"
                 onClick={() => setInputMode(tab.id)}
-                className={`px-3 py-1.5 rounded-[4px] font-medium cursor-pointer transition-colors ${
-                  inputMode === tab.id ? 'bg-raised text-text' : 'text-muted hover:text-text'
+                className={`relative px-3 pb-2.5 pt-1 font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                  inputMode === tab.id
+                    ? 'text-text after:absolute after:inset-x-1 after:bottom-0 after:h-[2px] after:bg-brand'
+                    : 'text-muted hover:text-text'
                 }`}
               >
                 {tab.label}
@@ -292,7 +294,7 @@ export function ClosuresView() {
             aria-label="Edge reduction mode"
             value={edgeMode}
             onChange={(e) => setEdgeMode(e.target.value as 'reduced' | 'all' | 'none')}
-            className="h-8 rounded-[6px] border border-border-strong bg-surface px-2.5 text-xs text-text"
+            className="mb-1.5 h-8 rounded-[6px] border border-border hover:border-border-strong bg-surface px-2.5 text-xs text-text transition-colors"
           >
             <option value="reduced">Edges: reduced</option>
             <option value="all">Edges: all</option>
@@ -306,7 +308,7 @@ export function ClosuresView() {
               aria-label="Choose a sample closure"
               value={selectedSample}
               onChange={(e) => setSelectedSample(e.target.value)}
-              className="h-9 rounded-[6px] border border-border-strong bg-surface px-3 text-sm text-text"
+              className="h-9 rounded-[6px] border border-border hover:border-border-strong bg-surface px-3 text-sm text-text transition-colors"
             >
               {(statusQuery.data?.samples ?? ['hello', 'hello-patched', 'python']).map((s) => (
                 <option key={s} value={s}>
