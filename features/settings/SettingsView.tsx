@@ -195,7 +195,7 @@ export function SettingsView() {
   if (erasedResult) {
     return (
       <div className="mx-auto max-w-[640px] px-4 py-12 space-y-4">
-        <div className="rounded-[14px] border border-border bg-surface p-6 space-y-4">
+        <div className="panel-surface rounded-[14px] border border-border p-6 space-y-4">
           <div className="flex items-center gap-2.5 text-success">
             <ShieldCheck className="h-5 w-5" />
             <h1 className="font-display text-xl font-bold text-text">Account deleted</h1>
@@ -221,14 +221,17 @@ export function SettingsView() {
 
   return (
     <div className="mx-auto max-w-[820px] px-4 py-8 space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-text">
+      <header className="space-y-1.5">
+        <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted">
+          Account
+        </div>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-text leading-[1.1]">
           Settings
         </h1>
-        <p className="mt-1 text-sm text-muted">
+        <p className="text-sm text-muted">
           Manage your account, active sessions and personal API tokens.
         </p>
-      </div>
+      </header>
 
       <Tabs.Root defaultValue="account" className="space-y-5">
         <Tabs.List
@@ -262,7 +265,7 @@ export function SettingsView() {
 
         {/* Account tab */}
         <Tabs.Content value="account" className="space-y-6">
-          <section className="rounded-[12px] border border-border bg-surface p-5 space-y-4">
+          <section className="panel-surface rounded-[14px] border border-border p-5 space-y-4">
             <div className="flex flex-wrap items-center gap-4">
               {user.avatar_url ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -270,10 +273,10 @@ export function SettingsView() {
                   src={user.avatar_url}
                   alt={user.name}
                   referrerPolicy="no-referrer"
-                  className="h-14 w-14 rounded-full border border-border object-cover"
+                  className="h-14 w-14 rounded-[12px] border border-border object-cover"
                 />
               ) : (
-                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-border bg-raised font-display text-xl font-bold text-brand">
+                <div className="flex h-14 w-14 items-center justify-center rounded-[12px] border border-border bg-raised font-display text-xl font-bold text-brand">
                   {user.name.slice(0, 1).toUpperCase()}
                 </div>
               )}
@@ -318,7 +321,7 @@ export function SettingsView() {
           </section>
 
           {!isBuiltin && (
-            <section className="rounded-[12px] border border-danger/40 bg-surface p-5 space-y-3">
+            <section className="panel-surface rounded-[14px] border border-danger/30 p-5 space-y-3">
               <h2 className="font-display text-base font-bold text-text">
                 Delete account
               </h2>
@@ -356,7 +359,7 @@ export function SettingsView() {
                 onRetry={() => sessionsQuery.refetch()}
               />
             ) : (
-              <div className="rounded-[12px] border border-border bg-surface divide-y divide-border">
+              <div className="panel-surface rounded-[14px] border border-border divide-y divide-border overflow-hidden">
                 {(sessionsQuery.data ?? []).map((session) => (
                   <div
                     key={session.id}
@@ -396,7 +399,7 @@ export function SettingsView() {
         {/* API tokens tab */}
         <Tabs.Content value="tokens" className="space-y-5">
           {!isMember ? (
-            <div className="rounded-[12px] border border-border bg-surface p-5 space-y-2">
+            <div className="panel-surface rounded-[14px] border border-border p-5 space-y-2">
               <h2 className="font-display text-base font-bold text-text">
                 API tokens need a signed-in member account
               </h2>
@@ -410,7 +413,7 @@ export function SettingsView() {
               {createdToken && (
                 <div
                   role="status"
-                  className="rounded-[12px] border border-brand/60 bg-surface p-5 space-y-3"
+                  className="rounded-[14px] border border-brand/35 bg-brand/[0.06] p-5 space-y-3"
                 >
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle className="h-5 w-5 text-brand shrink-0 mt-0.5" />
@@ -442,7 +445,7 @@ export function SettingsView() {
 
               <form
                 onSubmit={handleCreateToken}
-                className="rounded-[12px] border border-border bg-surface p-5 space-y-4"
+                className="panel-surface rounded-[14px] border border-border p-5 space-y-4"
               >
                 <h2 className="font-display text-base font-bold text-text">
                   Create API token
@@ -517,7 +520,7 @@ export function SettingsView() {
                 </Button>
               </form>
 
-              <section className="rounded-[12px] border border-border bg-surface divide-y divide-border">
+              <section className="panel-surface rounded-[14px] border border-border divide-y divide-border overflow-hidden">
                 {tokensQuery.isLoading ? (
                   <div className="p-4">
                     <Skeleton className="h-16 w-full" />
@@ -578,8 +581,8 @@ export function SettingsView() {
       {/* Delete account confirmation dialog */}
       <Dialog.Root open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border-strong bg-raised p-5 shadow-2xl">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
+          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-danger/35 bg-surface p-5 shadow-2xl outline-none focus:outline-none focus-visible:outline-none">
             <Dialog.Title className="font-display text-lg font-bold text-text">
               Delete account
             </Dialog.Title>
@@ -620,8 +623,8 @@ export function SettingsView() {
         onOpenChange={(open) => !open && setRevokeTokenId(null)}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(400px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border-strong bg-raised p-5 shadow-2xl">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
+          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(400px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-danger/35 bg-surface p-5 shadow-2xl outline-none focus:outline-none focus-visible:outline-none">
             <Dialog.Title className="font-display text-lg font-bold text-text">
               Revoke API token
             </Dialog.Title>
