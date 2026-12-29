@@ -116,7 +116,7 @@ export function WorkspaceMonitor({ selectedSandbox }: WorkspaceMonitorProps) {
   return (
     <section
       aria-label="Sandbox resource monitor"
-      className="rounded-[12px] border border-border bg-surface p-4 space-y-3"
+      className="panel-surface rounded-[12px] border border-border bg-surface p-4 space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
