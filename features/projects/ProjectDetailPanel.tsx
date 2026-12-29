@@ -163,8 +163,8 @@ export function ProjectDetailPanel({
   };
 
   return (
-    <div className="rounded-[12px] border border-border bg-surface p-5 space-y-5 min-w-0">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+    <div className="space-y-6 min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <FolderGit2 className="h-4 w-4 text-brand shrink-0" />
@@ -222,8 +222,8 @@ export function ProjectDetailPanel({
         </div>
       )}
 
-      <Tabs.Root value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-        <Tabs.List className="inline-flex flex-wrap rounded-[8px] border border-border bg-bg p-0.5 text-xs">
+      <Tabs.Root value={activeTab} onValueChange={handleTabChange} className="space-y-5">
+        <Tabs.List className="flex flex-wrap gap-1 border-b border-border text-xs">
           {[
             ['actions', 'Actions'],
             ['inspect', 'Inspect'],
@@ -233,9 +233,9 @@ export function ProjectDetailPanel({
             <Tabs.Trigger
               key={value}
               value={value}
-              className={`rounded-[6px] px-3 py-1.5 font-medium cursor-pointer transition-colors ${
+              className={`relative px-3 pb-2.5 pt-1 font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 activeTab === value
-                  ? 'bg-raised text-brand'
+                  ? 'text-text after:absolute after:inset-x-1 after:bottom-0 after:h-[2px] after:bg-brand'
                   : 'text-muted hover:text-text'
               }`}
             >
@@ -261,15 +261,15 @@ export function ProjectDetailPanel({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {PROJECT_ACTIONS.map((action) => (
               <div
                 key={action.id}
-                className="flex flex-col justify-between gap-2.5 rounded-[8px] border border-border bg-bg/50 p-3"
+                className="flex flex-col justify-between gap-3 rounded-[8px] bg-surface p-3.5 panel-surface border border-border/80 hover:border-border-strong/70 transition-colors"
               >
                 <div>
                   <div className="font-medium text-sm text-text">{action.label}</div>
-                  <p className="mt-0.5 text-xs text-muted">{action.description}</p>
+                  <p className="mt-0.5 text-xs text-muted leading-relaxed">{action.description}</p>
                 </div>
                 <Button
                   variant="secondary"
@@ -278,7 +278,7 @@ export function ProjectDetailPanel({
                   onClick={() => void handleRunAction(action.id)}
                   className="self-start"
                 >
-                  <Play className="h-3 w-3" />
+                  <Play className="h-3 w-3" strokeWidth={1.5} />
                   {runningAction === action.id ? 'Starting...' : action.label}
                 </Button>
               </div>
