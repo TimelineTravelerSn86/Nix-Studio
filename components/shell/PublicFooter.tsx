@@ -5,16 +5,16 @@ import { siteConfig } from '@/content/site';
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-border bg-surface mt-20">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-12">
+    <footer className="border-t border-border bg-bg mt-24">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="space-y-3">
-            <Logo variant="lockup" size={26} />
-            <p className="text-sm text-muted max-w-[30ch]">{siteConfig.description}</p>
+            <Logo variant="lockup" size={24} />
+            <p className="text-sm text-muted leading-relaxed max-w-[30ch]">{siteConfig.description}</p>
           </div>
 
           <div>
-            <h2 className="font-display text-sm font-bold text-text mb-3">Product</h2>
+            <h2 className="text-xs font-semibold text-text mb-3">Product</h2>
             <ul className="space-y-2 text-sm text-muted">
               <li>
                 <Link href="/examples" className="hover:text-text transition-colors">
