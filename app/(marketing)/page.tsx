@@ -2,22 +2,22 @@ import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ArrowRight, ExternalLink, AlertTriangle } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import { siteConfig } from '@/content/site';
 import { LANDING_FAQS } from '@/content/public';
 import { getServerEnv } from '@/lib/env';
 import type { ClosureOut, DerivationDiffResult } from '@/lib/api/types';
-import { HeroClosureGraph } from '@/components/graph/HeroClosureGraph';
+import { HeroWorkbench } from '@/components/marketing/HeroWorkbench';
 import { ArcheRings } from '@/components/marketing/ArcheRings';
-import { MiniGraph } from '@/components/brand/MiniGraph';
 import {
   DiffExcerpt,
   FaqAccordion,
+  IllustrativeDiffExcerpt,
   NotebookCellExcerpt,
   TerminalExcerpt,
   WhyChainExcerpt,
 } from '@/components/marketing/LandingExcerpts';
-import { Button, CopyButton, StatusChip } from '@/components/ui/Primitives';
+import { Button, CopyButton } from '@/components/ui/Primitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -105,63 +105,57 @@ export default async function LandingPage({
       />
 
       {/* 1. Hero */}
-      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-12 pb-16 sm:pt-16 sm:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          <div className="lg:col-span-5 space-y-6">
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.05] text-text">
-              <span className="block">Same result every time,</span>
-              <span className="block text-brand">and see why.</span>
-            </h1>
-            <p className="text-base sm:text-lg text-muted leading-relaxed max-w-[44ch]">
-              A Nix workbench for developers and learners. Signed-in Google and GitHub accounts
-              run real Nix in their own sandbox, inspect closures, and compare builds.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button asChild variant="primary" size="lg">
-                <Link href="/sign-in?demo=1">Start a demo</Link>
-              </Button>
-              <Button asChild variant="secondary" size="lg">
-                <Link href="/sign-in">Sign in</Link>
-              </Button>
-              <a
-                href={siteConfig.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-link hover:underline px-1 py-2"
-              >
-                View the source
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </div>
-            <p className="text-xs text-muted">
-              Nothing to install. Demo notebook cells are simulated and erased after one day.
-            </p>
-          </div>
-
-          <div className="lg:col-span-7">
-            {closure ? (
-              <HeroClosureGraph closure={closure} />
-            ) : (
-              <div className="rounded-[14px] border border-border bg-surface p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4 min-h-[280px]">
-                <MiniGraph className="scale-110" />
-                <div className="space-y-1.5 max-w-sm">
-                  {!backendConfigured && (
-                    <StatusChip tone="warning">Back end not configured</StatusChip>
-                  )}
-                  <p className="text-sm text-muted leading-relaxed">
-                    {!backendConfigured
-                      ? 'Set BACKEND_URL to load live closure graphs and sample data from the server.'
-                      : 'Closure preview is currently unavailable. Sign in to analyse your own build or sample closures.'}
-                  </p>
-                </div>
+      <section className="hero-backdrop border-b border-border">
+        <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 pt-14 pb-16 sm:pt-20 sm:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+            <div className="lg:col-span-5 space-y-6">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                <span>Nix workbench</span>
+                <span aria-hidden="true">·</span>
+                <span>Isolated sandboxes</span>
+                <span aria-hidden="true">·</span>
+                <span>Open source</span>
               </div>
-            )}
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-[-0.035em] leading-[1.03] text-text">
+                Same result every time,{' '}
+                <span className="text-brand">and see why.</span>
+              </h1>
+              <p className="text-base text-muted leading-relaxed max-w-[44ch]">
+                Run real Nix in persistent sandboxes, inspect closures, and compare derivations
+                down to the exact flag change that triggered a rebuild.
+              </p>
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <Button asChild variant="primary" size="lg">
+                  <Link href="/sign-in?demo=1">Start a demo</Link>
+                </Button>
+                <a
+                  href={siteConfig.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-text transition-colors px-1 py-2"
+                >
+                  View source
+                  <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </a>
+              </div>
+              <p className="text-xs text-muted">
+                Nothing to install. Demo notebook cells are simulated and erased after one day.
+              </p>
+            </div>
+
+            <div className="lg:col-span-7">
+              <HeroWorkbench
+                closure={closure}
+                diff={diff}
+                backendConfigured={backendConfigured}
+              />
+            </div>
           </div>
         </div>
       </section>
 
       {/* 2. Four questions (alternating text and real-component excerpts) */}
-      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 py-16 space-y-20 border-t border-border">
+      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 py-20 space-y-24">
         {/* Question 1 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
           <div className="space-y-4">
@@ -189,14 +183,7 @@ export default async function LandingPage({
             {diff ? (
               <DiffExcerpt diff={diff} />
             ) : (
-              <div className="rounded-[12px] border border-border bg-surface p-5 flex items-start gap-3 text-sm text-muted">
-                <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
-                <span>
-                  {!backendConfigured
-                    ? 'Back end not configured. Connect BACKEND_URL to load a derivation diff from the server.'
-                    : 'Derivation diff preview is currently unavailable.'}
-                </span>
-              </div>
+              <IllustrativeDiffExcerpt backendConfigured={backendConfigured} />
             )}
           </div>
           <div className="order-1 lg:order-2 space-y-4">
@@ -273,19 +260,19 @@ export default async function LandingPage({
             Nix Studio never pretends a simulation is real output. Every run and sample is
             labelled with where it came from.
           </p>
-          <div className="overflow-hidden rounded-[12px] border border-border bg-surface">
+          <div className="border-t border-border overflow-x-auto">
             <table className="w-full text-start text-sm">
               <thead>
-                <tr className="border-b border-border bg-raised/60">
+                <tr className="border-b border-border">
                   <th
                     scope="col"
-                    className="px-4 py-3 text-start font-display font-bold text-text w-1/2"
+                    className="py-3.5 pe-6 text-start text-xs font-semibold text-muted w-1/2"
                   >
                     Real
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 text-start font-display font-bold text-text w-1/2"
+                    className="py-3.5 ps-6 text-start text-xs font-semibold text-muted w-1/2"
                   >
                     Simulated
                   </th>
@@ -293,19 +280,19 @@ export default async function LandingPage({
               </thead>
               <tbody className="divide-y divide-border align-top">
                 <tr>
-                  <td className="px-4 py-3.5 text-text">
+                  <td className="py-4 pe-6 text-text leading-relaxed">
                     Signed-in Google and GitHub accounts: real Nix terminal, notebook cells, files
                     and builds in your own sandbox.
                   </td>
-                  <td className="px-4 py-3.5 text-text">
+                  <td className="py-4 ps-6 text-muted leading-relaxed">
                     Demo account notebook cells (demo accounts cannot use workspaces).
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3.5 text-text">
+                  <td className="py-4 pe-6 text-text leading-relaxed">
                     Analysis and diffs of your own builds or data pasted from your machine.
                   </td>
-                  <td className="px-4 py-3.5 text-text">
+                  <td className="py-4 ps-6 text-muted leading-relaxed">
                     The built-in sample closures (illustrative sizes and hashes).
                   </td>
                 </tr>
@@ -393,12 +380,20 @@ export default async function LandingPage({
       </section>
 
       {/* 7. Closing band */}
-      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 py-16 border-t border-border">
-        <div className="rounded-[14px] border border-border bg-surface px-6 py-12 sm:px-10 text-center space-y-5">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-text">
-            Look inside a build.
-          </h2>
-          <div>
+      <section className="mx-auto max-w-[1200px] px-4 sm:px-6 py-20 border-t border-border">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+          <div className="space-y-1.5">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-text">
+              Look inside a build.
+            </h2>
+            <p className="text-sm text-muted">
+              Open a temporary demo account or sign in for a persistent Nix sandbox.
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <Button asChild variant="secondary" size="lg">
+              <Link href="/sign-in">Sign in</Link>
+            </Button>
             <Button asChild variant="primary" size="lg">
               <Link href="/sign-in?demo=1">Start a demo</Link>
             </Button>

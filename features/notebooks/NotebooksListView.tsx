@@ -207,7 +207,7 @@ export function NotebooksListView() {
           aria-label="Filter by tag"
           value={tagParam}
           onChange={(e) => updateParams({ tag: e.target.value || null, offset: null })}
-          className="h-9 rounded-[6px] border border-border-strong bg-surface px-3 text-sm text-text"
+          className="h-9 rounded-[6px] border border-border hover:border-border-strong bg-surface px-3 text-sm text-text transition-colors"
         >
           <option value="">All tags</option>
           {(tagsQuery.data ?? []).map((t) => (
@@ -220,7 +220,7 @@ export function NotebooksListView() {
           aria-label="Sort notebooks"
           value={orderParam}
           onChange={(e) => updateParams({ order: e.target.value })}
-          className="h-9 rounded-[6px] border border-border-strong bg-surface px-3 text-sm text-text"
+          className="h-9 rounded-[6px] border border-border hover:border-border-strong bg-surface px-3 text-sm text-text transition-colors"
         >
           <option value="updated">Recently updated</option>
           <option value="created">Recently created</option>
@@ -261,24 +261,24 @@ export function NotebooksListView() {
       ) : (
         <>
           {/* Wide table */}
-          <div className="hidden md:block rounded-[10px] border border-border bg-surface overflow-hidden">
+          <div className="hidden md:block border-t border-border overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-border bg-raised/50 text-xs text-muted">
+              <thead className="border-b border-border text-xs text-muted">
                 <tr>
-                  <th className="py-2.5 px-4 text-start font-medium">Title</th>
+                  <th className="py-2.5 pe-4 text-start font-medium">Title</th>
                   <th className="py-2.5 px-4 text-start font-medium">Tags</th>
                   <th className="py-2.5 px-4 text-end font-medium">Cells</th>
                   <th className="py-2.5 px-4 text-end font-medium">Updated</th>
-                  <th className="py-2.5 px-4 text-end font-medium">Actions</th>
+                  <th className="py-2.5 ps-4 text-end font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {items.map((nb) => (
-                  <tr key={nb.id} className="hover:bg-raised/40 transition-colors">
-                    <td className="py-3 px-4 font-medium">
+                  <tr key={nb.id} className="group hover:bg-raised/45 transition-colors">
+                    <td className="py-3 pe-4 font-medium">
                       <Link
                         href={`/app/notebooks/${nb.id}`}
-                        className="text-text hover:text-link hover:underline"
+                        className="text-text hover:text-link transition-colors"
                       >
                         {nb.title}
                       </Link>
@@ -286,14 +286,14 @@ export function NotebooksListView() {
                     <td className="py-3 px-4 text-xs text-muted">
                       {nb.tags.length > 0 ? nb.tags.join(' · ') : '—'}
                     </td>
-                    <td className="py-3 px-4 text-end tabular-nums text-muted">
+                    <td className="py-3 px-4 text-end tabular-nums text-muted font-mono text-xs">
                       {nb.cell_count}
                     </td>
                     <td className="py-3 px-4 text-end tabular-nums text-muted text-xs">
                       {formatRelativeTime(nb.updated_at)}
                     </td>
-                    <td className="py-3 px-4 text-end">
-                      <div className="inline-flex items-center gap-1">
+                    <td className="py-3 ps-4 text-end">
+                      <div className="inline-flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-150">
                         <Button
                           variant="quiet"
                           size="icon"
@@ -301,7 +301,7 @@ export function NotebooksListView() {
                           title="Duplicate notebook"
                           onClick={() => handleDuplicate(nb)}
                         >
-                          <Copy className="h-3.5 w-3.5" />
+                          <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
                         </Button>
                         <Button
                           variant="quiet"
@@ -311,7 +311,7 @@ export function NotebooksListView() {
                           onClick={() => setDeleteTarget(nb)}
                           className="hover:text-danger"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                         </Button>
                       </div>
                     </td>
@@ -322,7 +322,7 @@ export function NotebooksListView() {
           </div>
 
           {/* Narrow list */}
-          <ul className="md:hidden divide-y divide-border rounded-[10px] border border-border bg-surface">
+          <ul className="md:hidden divide-y divide-border border-t border-border">
             {items.map((nb) => (
               <li key={nb.id} className="p-4 flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -395,8 +395,8 @@ export function NotebooksListView() {
       {/* Import dialog */}
       <Dialog.Root open={importOpen} onOpenChange={setImportOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border-strong bg-raised p-6 shadow-2xl space-y-4">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-6 shadow-2xl space-y-4 panel-surface">
             <div className="flex items-center justify-between">
               <Dialog.Title className="font-display text-lg font-bold text-text">
                 Import notebook
@@ -452,8 +452,8 @@ export function NotebooksListView() {
       {/* Delete confirmation */}
       <Dialog.Root open={Boolean(deleteTarget)} onOpenChange={(o) => !o && setDeleteTarget(null)}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border-strong bg-raised p-6 shadow-2xl space-y-4">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-6 shadow-2xl space-y-4 panel-surface">
             <Dialog.Title className="font-display text-lg font-bold text-text">
               Delete notebook
             </Dialog.Title>

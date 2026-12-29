@@ -20,19 +20,19 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'secondary', size = 'md', type = 'button', asChild = false, ...props }, ref) => {
     const variants: Record<ButtonVariant, string> = {
       primary:
-        'bg-brand-fill text-on-brand font-semibold hover:brightness-95 active:scale-[0.99] border border-transparent',
+        'bg-brand-fill text-on-brand font-semibold hover:brightness-95 active:scale-[0.985] border border-transparent shadow-[inset_0_1px_0_var(--panel-highlight)]',
       secondary:
-        'bg-surface text-text border border-border-strong hover:bg-raised font-medium',
+        'bg-surface text-text border border-border hover:border-border-strong hover:bg-raised font-medium',
       quiet:
-        'bg-transparent text-muted hover:text-text hover:bg-raised border border-transparent font-medium',
+        'bg-transparent text-muted hover:text-text hover:bg-raised/80 border border-transparent font-medium',
       danger:
-        'bg-transparent text-danger border border-danger/60 hover:bg-danger/10 font-medium',
+        'bg-transparent text-danger border border-danger/45 hover:bg-danger/10 hover:border-danger/70 font-medium',
     };
 
     const sizes: Record<ButtonSize, string> = {
       sm: 'h-8 px-3 text-xs gap-1.5 rounded-[6px]',
       md: 'h-9 px-4 text-sm gap-2 rounded-[6px]',
-      lg: 'h-11 px-5 text-sm gap-2 rounded-[6px]',
+      lg: 'h-11 px-5 text-sm gap-2 rounded-[7px]',
       icon: 'h-8 w-8 p-0 rounded-[6px] justify-center',
     };
 
@@ -43,7 +43,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         {...(asChild ? {} : { type })}
         className={cn(
-          'inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-[background-color,color,border-color,transform] duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
+          'inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-[background-color,color,border-color,transform,filter] duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
           variants[variant],
           sizes[size],
           className,
@@ -62,7 +62,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'h-9 w-full rounded-[6px] border border-border-strong bg-surface px-3 text-sm text-text placeholder:text-muted/80 focus:border-link transition-colors disabled:opacity-50',
+      'h-9 w-full rounded-[6px] border border-border bg-surface px-3 text-sm text-text placeholder:text-muted/75 hover:border-border-strong focus:border-link transition-colors disabled:opacity-50',
       className,
     )}
     {...props}
@@ -77,7 +77,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'w-full rounded-[6px] border border-border-strong bg-surface px-3 py-2 text-sm text-text placeholder:text-muted/80 focus:border-link transition-colors disabled:opacity-50',
+      'w-full rounded-[6px] border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-muted/75 hover:border-border-strong focus:border-link transition-colors disabled:opacity-50',
       className,
     )}
     {...props}
@@ -122,21 +122,21 @@ export function StatusChip({
   className?: string;
 }) {
   const tones: Record<string, string> = {
-    brand: 'text-brand bg-brand/10 border-brand/30',
-    link: 'text-link bg-link/10 border-link/30',
-    success: 'text-success bg-success/10 border-success/30',
-    danger: 'text-danger bg-danger/10 border-danger/30',
-    warning: 'text-warning bg-warning/10 border-warning/30',
-    teal: 'text-teal bg-teal/10 border-teal/30',
-    violet: 'text-violet bg-violet/10 border-violet/30',
-    muted: 'text-muted bg-raised border-border',
+    brand: 'text-brand bg-brand/12',
+    link: 'text-link bg-link/12',
+    success: 'text-success bg-success/12',
+    danger: 'text-danger bg-danger/12',
+    warning: 'text-warning bg-warning/12',
+    teal: 'text-teal bg-teal/12',
+    violet: 'text-violet bg-violet/12',
+    muted: 'text-muted bg-raised',
   };
 
   return (
     <span
       title={title}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap shrink-0',
+        'inline-flex items-center gap-1 rounded-[5px] px-2 py-0.5 text-[11px] font-medium whitespace-nowrap shrink-0 leading-tight',
         tones[tone],
         className,
       )}
@@ -231,14 +231,14 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center text-center rounded-[14px] border border-border bg-surface px-6 py-12',
+        'flex flex-col items-center justify-center text-center rounded-[12px] bg-surface/80 px-6 py-14 panel-surface',
         className,
       )}
     >
-      <MiniGraph className="mb-4 opacity-90" />
-      <h2 className="font-display text-lg font-bold text-text">{title}</h2>
-      <p className="mt-1.5 max-w-[44ch] text-sm text-muted">{description}</p>
-      {action && <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{action}</div>}
+      <MiniGraph className="mb-5 opacity-85" />
+      <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-text">{title}</h2>
+      <p className="mt-1.5 max-w-[44ch] text-sm text-muted leading-relaxed">{description}</p>
+      {action && <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">{action}</div>}
     </div>
   );
 }
@@ -260,7 +260,7 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        'flex flex-col items-start gap-3 rounded-[10px] border border-danger/50 bg-surface px-5 py-4',
+        'flex flex-col items-start gap-3 rounded-[10px] border border-danger/30 bg-danger/[0.06] px-4 py-3.5',
         className,
       )}
     >

@@ -213,7 +213,7 @@ export function ProjectsView() {
   };
 
   return (
-    <div className="mx-auto max-w-[1160px] px-4 sm:px-6 py-8 space-y-6">
+    <div className="mx-auto max-w-[1240px] px-4 sm:px-6 py-7 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-text">
@@ -337,10 +337,10 @@ export function ProjectsView() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 items-start">
-          <aside className="rounded-[12px] border border-border bg-surface p-3 space-y-2">
-            <div className="flex items-center justify-between px-1.5">
-              <span className="text-xs font-medium text-muted">
+        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8 items-start border-t border-border pt-6">
+          <aside className="lg:border-e lg:border-border lg:pe-5 space-y-2">
+            <div className="flex items-center justify-between px-2">
+              <span className="text-xs font-medium text-muted tabular-nums">
                 {projects.length} {projects.length === 1 ? 'project' : 'projects'}
               </span>
               <Button
@@ -351,22 +351,27 @@ export function ProjectsView() {
                   void queryClient.invalidateQueries({ queryKey: ['projects', effectiveSandbox] })
                 }
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} />
               </Button>
             </div>
-            <ul className="space-y-1">
+            <ul className="space-y-0.5">
               {projects.map((name) => (
                 <li key={name}>
                   <button
                     type="button"
                     onClick={() => setSelectedProject(name)}
-                    className={`w-full flex items-center gap-2 rounded-[6px] px-2.5 py-2 text-start text-sm font-mono cursor-pointer transition-colors ${
+                    className={`w-full flex items-center gap-2 rounded-[6px] px-2.5 py-2 text-start text-[13px] font-mono cursor-pointer transition-colors ${
                       activeProject === name
-                        ? 'bg-raised text-brand font-semibold'
-                        : 'text-text hover:bg-raised/60'
+                        ? 'bg-raised text-text font-semibold'
+                        : 'text-muted hover:text-text hover:bg-raised/50'
                     }`}
                   >
-                    <FolderGit2 className="h-4 w-4 shrink-0" />
+                    <FolderGit2
+                      className={`h-4 w-4 shrink-0 ${
+                        activeProject === name ? 'text-brand' : 'text-muted'
+                      }`}
+                      strokeWidth={1.5}
+                    />
                     <span className="truncate">{name}</span>
                   </button>
                 </li>
@@ -393,8 +398,8 @@ export function ProjectsView() {
       {/* Create project dialog */}
       <Dialog.Root open={createOpen} onOpenChange={setCreateOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border-strong bg-raised p-5 shadow-2xl">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl panel-surface">
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
                 <Dialog.Title className="font-display text-lg font-bold text-text">
@@ -458,8 +463,8 @@ export function ProjectsView() {
       {/* Import Git dialog */}
       <Dialog.Root open={importOpen} onOpenChange={setImportOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(460px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border-strong bg-raised p-5 shadow-2xl">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(460px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl panel-surface">
             <form onSubmit={handleImport} className="space-y-4">
               <div>
                 <Dialog.Title className="font-display text-lg font-bold text-text">
@@ -514,8 +519,8 @@ export function ProjectsView() {
       {/* Rename project dialog */}
       <Dialog.Root open={renameOpen} onOpenChange={setRenameOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border-strong bg-raised p-5 shadow-2xl">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl panel-surface">
             <form onSubmit={handleRename} className="space-y-4">
               <Dialog.Title className="font-display text-lg font-bold text-text">
                 Rename project
@@ -545,8 +550,8 @@ export function ProjectsView() {
       {/* Delete project dialog */}
       <Dialog.Root open={deleteOpen} onOpenChange={setDeleteOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-danger/50 bg-raised p-5 shadow-2xl">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-danger/35 bg-raised p-5 shadow-2xl panel-surface">
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-danger shrink-0 mt-0.5" />
               <div>

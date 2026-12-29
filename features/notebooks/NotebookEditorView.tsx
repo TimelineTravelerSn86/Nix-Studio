@@ -1212,16 +1212,16 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                   }
                 }}
                 onClick={() => setSelectedCellId(cell.id)}
-                className={`rounded-[10px] border bg-surface overflow-hidden transition-colors ${
+                className={`group rounded-[10px] border overflow-hidden transition-[border-color,background-color,box-shadow] duration-150 ${
                   isRunning
-                    ? 'border-brand'
+                    ? 'border-brand/70 bg-surface ring-1 ring-brand/30'
                     : isSelected
-                      ? 'border-border-strong'
-                      : 'border-border'
+                      ? 'border-border-strong bg-surface shadow-[inset_0_1px_0_var(--panel-highlight)]'
+                      : 'border-border bg-surface/75 hover:border-border-strong/70'
                 }`}
               >
                 {/* Cell header */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-raised/40 px-3 py-1.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-bg/45 px-3 py-1.5 text-xs">
                   <div className="flex items-center gap-2">
                     <span
                       draggable
@@ -1232,11 +1232,15 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                         e.dataTransfer.effectAllowed = 'move';
                         e.dataTransfer.setData('text/plain', cell.id);
                       }}
-                      className="hidden sm:inline-flex items-center cursor-grab active:cursor-grabbing text-muted hover:text-text"
+                      className="hidden sm:inline-flex items-center cursor-grab active:cursor-grabbing text-muted/60 hover:text-text transition-colors"
                     >
-                      <GripVertical className="h-3.5 w-3.5" aria-hidden="true" />
+                      <GripVertical className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                     </span>
-                    <span className="font-mono tabular-nums text-muted w-8">
+                    <span
+                      className={`font-mono tabular-nums w-8 ${
+                        isSelected || isRunning ? 'text-brand font-semibold' : 'text-muted'
+                      }`}
+                    >
                       [{cell.execution_count ?? ' '}]
                     </span>
                     <select
@@ -1331,44 +1335,48 @@ export function NotebookEditorView({ notebookId }: { notebookId: string }) {
                         {isEditingMd ? 'Preview' : 'Edit'}
                       </Button>
                     )}
-                    <Button
-                      variant="quiet"
-                      size="icon"
-                      className="h-7 w-7"
-                      aria-label={`Move cell ${idx + 1} up`}
-                      disabled={idx === 0}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleMoveCell(cell.id, idx - 1);
-                      }}
-                    >
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      size="icon"
-                      className="h-7 w-7"
-                      aria-label={`Move cell ${idx + 1} down`}
-                      disabled={idx === notebook.cells.length - 1}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleMoveCell(cell.id, idx + 1);
-                      }}
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      size="icon"
-                      className="h-7 w-7 hover:text-danger"
-                      aria-label={`Delete cell ${idx + 1}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteCell(cell.id);
-                      }}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
+                    <div className={`inline-flex items-center gap-0.5 transition-opacity duration-150 ${
+                      isSelected ? 'opacity-100' : 'opacity-45 group-hover:opacity-100 focus-within:opacity-100'
+                    }`}>
+                      <Button
+                        variant="quiet"
+                        size="icon"
+                        className="h-7 w-7"
+                        aria-label={`Move cell ${idx + 1} up`}
+                        disabled={idx === 0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleMoveCell(cell.id, idx - 1);
+                        }}
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        size="icon"
+                        className="h-7 w-7"
+                        aria-label={`Move cell ${idx + 1} down`}
+                        disabled={idx === notebook.cells.length - 1}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleMoveCell(cell.id, idx + 1);
+                        }}
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        size="icon"
+                        className="h-7 w-7 hover:text-danger"
+                        aria-label={`Delete cell ${idx + 1}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteCell(cell.id);
+                        }}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      </Button>
+                    </div>
                   </div>
                 </div>
 

@@ -30,16 +30,18 @@ export function PublicHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-40 bg-bg transition-colors duration-150 ${
-        scrolled ? 'border-b border-border' : 'border-b border-transparent'
+      className={`sticky top-0 z-40 transition-colors duration-150 ${
+        scrolled
+          ? 'bg-bg/85 backdrop-blur-md border-b border-border'
+          : 'bg-bg/60 backdrop-blur-sm border-b border-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-8 px-4 sm:px-6">
         <Link href="/" className="whitespace-nowrap shrink-0 rounded-[6px]">
-          <Logo variant="lockup" size={28} />
+          <Logo variant="lockup" size={26} />
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-6 text-sm font-medium">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-7 text-sm font-medium">
           {NAV_LINKS.map((item) => {
             const active = !item.external && pathname.startsWith(item.href);
             if (item.external) {
@@ -60,7 +62,9 @@ export function PublicHeader() {
                 key={item.href}
                 href={item.href}
                 className={`transition-colors whitespace-nowrap shrink-0 ${
-                  active ? 'text-text underline underline-offset-4 decoration-brand' : 'text-muted hover:text-text'
+                  active
+                    ? 'text-text underline underline-offset-[6px] decoration-brand'
+                    : 'text-muted hover:text-text'
                 }`}
               >
                 {item.label}
@@ -69,17 +73,13 @@ export function PublicHeader() {
           })}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2.5 shrink-0">
+        <div className="hidden md:flex items-center gap-2 shrink-0">
           <ThemeSwitch compact />
           <Button asChild variant="quiet" size="sm">
-            <Link href="/sign-in">
-              Sign in
-            </Link>
+            <Link href="/sign-in">Sign in</Link>
           </Button>
           <Button asChild variant="primary" size="sm">
-            <Link href="/sign-in?demo=1">
-              Start a demo
-            </Link>
+            <Link href="/sign-in?demo=1">Start a demo</Link>
           </Button>
         </div>
 
@@ -90,15 +90,15 @@ export function PublicHeader() {
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-border bg-surface text-text"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-border bg-surface text-text hover:bg-raised transition-colors"
           >
-            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {menuOpen ? <X className="h-4 w-4" strokeWidth={1.5} /> : <Menu className="h-4 w-4" strokeWidth={1.5} />}
           </button>
         </div>
       </div>
 
       {menuOpen && (
-        <div className="md:hidden border-t border-border bg-surface px-4 py-4">
+        <div className="md:hidden border-t border-border bg-bg/95 backdrop-blur-md px-4 py-4">
           <nav aria-label="Mobile" className="flex flex-col gap-3 text-sm font-medium">
             {NAV_LINKS.map((item) =>
               item.external ? (

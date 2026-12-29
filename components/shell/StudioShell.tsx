@@ -186,12 +186,12 @@ export function StudioShell({
   const sidebarContent = (isMobile = false) => (
     <div className="flex h-full flex-col">
       <div
-        className={`flex h-14 items-center border-b border-border px-3 ${
+        className={`flex h-12 items-center border-b border-border px-3 ${
           collapsed && !isMobile ? 'justify-center' : 'justify-between'
         }`}
       >
         <Link href="/app" onClick={() => setMobileOpen(false)} className="rounded-[6px]">
-          <Logo variant={collapsed && !isMobile ? 'mark' : 'lockup'} size={26} />
+          <Logo variant={collapsed && !isMobile ? 'mark' : 'lockup'} size={24} />
         </Link>
         {isMobile ? (
           <button
@@ -219,7 +219,7 @@ export function StudioShell({
         )}
       </div>
 
-      <nav aria-label="Studio navigation" className="flex-1 overflow-y-auto p-2 space-y-1">
+      <nav aria-label="Studio navigation" className="flex-1 overflow-y-auto px-2 py-2.5 space-y-0.5">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = item.exact
@@ -231,13 +231,16 @@ export function StudioShell({
               href={item.href}
               onClick={() => setMobileOpen(false)}
               title={collapsed && !isMobile ? item.label : undefined}
-              className={`flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`flex items-center gap-2.5 rounded-[6px] px-2.5 py-[7px] text-[13.5px] font-medium transition-colors whitespace-nowrap ${
                 active
-                  ? 'bg-raised text-brand'
-                  : 'text-muted hover:text-text hover:bg-raised/60'
+                  ? 'bg-raised text-text'
+                  : 'text-muted hover:text-text hover:bg-raised/55'
               } ${collapsed && !isMobile ? 'justify-center px-0' : ''}`}
             >
-              <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <Icon
+                className={`h-4 w-4 shrink-0 ${active ? 'text-brand' : 'text-muted'}`}
+                strokeWidth={1.5}
+              />
               {(!collapsed || isMobile) && <span>{item.label}</span>}
             </Link>
           );
@@ -285,8 +288,8 @@ export function StudioShell({
     <div className="min-h-screen flex bg-bg text-text">
       {/* Desktop sidebar */}
       <aside
-        className={`hidden min-[900px]:flex flex-col shrink-0 border-e border-border bg-surface sticky top-0 h-screen transition-[width] duration-150 ${
-          collapsed ? 'w-[60px]' : 'w-[232px]'
+        className={`hidden min-[900px]:flex flex-col shrink-0 border-e border-border bg-surface/65 sticky top-0 h-screen transition-[width] duration-150 ${
+          collapsed ? 'w-[56px]' : 'w-[224px]'
         }`}
       >
         {sidebarContent(false)}
@@ -308,7 +311,7 @@ export function StudioShell({
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top studio bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-bg/95 backdrop-blur-sm px-4">
+        <header className="sticky top-0 z-30 flex h-12 items-center justify-between gap-3 border-b border-border bg-bg/85 backdrop-blur-md px-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -316,9 +319,9 @@ export function StudioShell({
               onClick={() => setMobileOpen(true)}
               className="min-[900px]:hidden inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-border bg-surface text-text"
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4 w-4" strokeWidth={1.5} />
             </button>
-            <div className="text-sm font-medium text-text truncate">
+            <div className="text-[13.5px] font-medium text-text truncate">
               {currentSection}
             </div>
           </div>
@@ -328,11 +331,11 @@ export function StudioShell({
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Search and commands"
-              className="inline-flex h-8 items-center gap-2 rounded-[6px] border border-border bg-surface px-2.5 text-xs text-muted hover:text-text hover:bg-raised cursor-pointer"
+              className="inline-flex h-7 items-center gap-2 rounded-[6px] border border-border bg-surface/90 px-2.5 text-xs text-muted hover:text-text hover:border-border-strong hover:bg-raised transition-colors cursor-pointer"
             >
-              <Search className="h-3.5 w-3.5" />
+              <Search className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden sm:inline rounded border border-border bg-bg px-1 py-0.5 text-[10px] font-mono">
+              <kbd className="hidden sm:inline rounded border border-border bg-bg px-1 py-px text-[10px] font-mono">
                 Ctrl K
               </kbd>
             </button>
@@ -340,7 +343,7 @@ export function StudioShell({
             {(runner || isMember) && (
               <Popover.Root>
                 <Popover.Trigger asChild>
-                  <button type="button" className="cursor-pointer rounded-full">
+                  <button type="button" className="cursor-pointer rounded-[5px]">
                     <StatusChip
                       tone={runsRealNix ? 'success' : 'violet'}
                       icon={
@@ -429,8 +432,8 @@ export function StudioShell({
       {/* Keyboard shortcuts dialog */}
       <Dialog.Root open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(460px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border-strong bg-raised p-5 shadow-2xl">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(460px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl panel-surface">
             <div className="flex items-center justify-between mb-4">
               <Dialog.Title className="font-display text-lg font-bold text-text">
                 Keyboard shortcuts

@@ -421,7 +421,7 @@ export function TerminalView() {
                 }
                 setSelectedSandbox(next);
               }}
-              className="h-8 rounded-[6px] border border-border-strong bg-surface px-2.5 text-xs font-mono text-text disabled:opacity-50"
+              className="h-8 rounded-[6px] border border-border bg-surface px-2.5 text-xs font-mono text-text transition-colors hover:border-border-strong focus:outline-none focus-visible:border-border-strong disabled:opacity-50"
             >
               {sandboxes.length === 0 ? (
                 <option value="">No sandboxes</option>
@@ -697,8 +697,8 @@ export function TerminalView() {
         }}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[14px] border border-border-strong bg-raised p-5 shadow-2xl">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px]" />
+          <Dialog.Content className="panel-surface fixed left-1/2 top-1/2 z-50 w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-border bg-raised p-5 shadow-2xl">
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
               <div>
