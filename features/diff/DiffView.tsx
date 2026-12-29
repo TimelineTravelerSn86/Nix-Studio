@@ -85,7 +85,7 @@ function DerivationNodeTree({ diff, depth = 0 }: { diff: DerivationDiff; depth?:
                   </button>
                 )}
               </div>
-              <div className="rounded-[8px] border border-border bg-surface overflow-x-auto">
+              <div className="panel-surface rounded-[12px] border border-border overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead className="border-b border-border bg-raised/50 text-muted">
                     <tr>
@@ -288,12 +288,15 @@ export function DiffView() {
 
   return (
     <div className="mx-auto max-w-[1120px] px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-text">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-muted">
+            Compare
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-text leading-[1.1]">
             Diff
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="text-sm text-muted">
             See what was upgraded, added, removed or only rebuilt, and the cost in bytes.
           </p>
         </div>
@@ -309,7 +312,7 @@ export function DiffView() {
           <GitCompare className="h-3.5 w-3.5" />
           Load example
         </Button>
-      </div>
+      </header>
 
       {/* Mode toggle + Inputs */}
       <section className="space-y-5 border-b border-border pb-6">
@@ -350,7 +353,7 @@ export function DiffView() {
                 setBuildMetaA(null);
               }}
             />
-            <div className="rounded-[8px] border border-border bg-bg/60 p-2.5 space-y-1.5">
+            <div className="rounded-[10px] border border-border bg-surface/60 p-3 space-y-1.5">
               <div className="text-[11px] font-medium text-muted">
                 Analyse my build (Side A)
               </div>
@@ -383,7 +386,7 @@ export function DiffView() {
                 setBuildMetaB(null);
               }}
             />
-            <div className="rounded-[8px] border border-border bg-bg/60 p-2.5 space-y-1.5">
+            <div className="rounded-[10px] border border-border bg-surface/60 p-3 space-y-1.5">
               <div className="text-[11px] font-medium text-muted">
                 Analyse my build (Side B)
               </div>
@@ -439,13 +442,13 @@ export function DiffView() {
       {mode === 'derivations' && drvResult && (
         <div className="space-y-6">
           {drvResult.warnings.length > 0 && (
-            <div className="rounded-[8px] border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-xs text-warning space-y-1">
+            <div className="rounded-[10px] border border-warning/30 bg-warning/[0.06] px-3.5 py-2.5 text-xs text-warning space-y-1">
               {drvResult.warnings.map((w, i) => (
                 <p key={i}>{w}</p>
               ))}
             </div>
           )}
-          <div className="rounded-[10px] border border-border bg-surface p-5 space-y-4">
+          <div className="panel-surface rounded-[14px] border border-border p-5 space-y-4">
             <p className="text-sm text-text leading-relaxed">
               Compared <strong>{drvResult.summary.compared}</strong> derivations:{' '}
               {drvResult.summary.upgraded.length > 0 && (
@@ -504,36 +507,40 @@ export function DiffView() {
       {mode === 'closures' && clsResult && (
         <div className="space-y-5">
           {clsResult.warnings.length > 0 && (
-            <div className="rounded-[8px] border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-xs text-warning space-y-1">
+            <div className="rounded-[10px] border border-warning/30 bg-warning/[0.06] px-3.5 py-2.5 text-xs text-warning space-y-1">
               {clsResult.warnings.map((w, i) => (
                 <p key={i}>{w}</p>
               ))}
             </div>
           )}
-          <div className="flex flex-wrap gap-6 border-b border-border pb-4 text-sm tabular-nums">
-            <div>
-              <div className="text-xs text-muted">Size A ({clsResult.paths_a} paths)</div>
-              <div className="font-display text-xl font-bold text-text">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-stretch tabular-nums">
+            <div className="panel-surface rounded-[12px] border border-border px-4 py-3">
+              <div className="text-[11px] font-mono uppercase tracking-[0.08em] text-muted">
+                Size A ({clsResult.paths_a} paths)
+              </div>
+              <div className="mt-0.5 font-display text-2xl font-bold tracking-[-0.02em] text-text">
                 {formatBytes(clsResult.size_a)}
               </div>
             </div>
-            <div>
-              <div className="text-xs text-muted">Size B ({clsResult.paths_b} paths)</div>
-              <div className="font-display text-xl font-bold text-text">
+            <div className="panel-surface rounded-[12px] border border-border px-4 py-3">
+              <div className="text-[11px] font-mono uppercase tracking-[0.08em] text-muted">
+                Size B ({clsResult.paths_b} paths)
+              </div>
+              <div className="mt-0.5 font-display text-2xl font-bold tracking-[-0.02em] text-text">
                 {formatBytes(clsResult.size_b)}
               </div>
             </div>
-            <div>
-              <div className="text-xs text-muted">Delta</div>
+            <div className="panel-surface rounded-[12px] border border-border px-4 py-3">
+              <div className="text-[11px] font-mono uppercase tracking-[0.08em] text-muted">Delta</div>
               <div
-                className={`font-display text-xl font-bold ${
+                className={`mt-0.5 font-display text-2xl font-bold tracking-[-0.02em] ${
                   clsResult.delta > 0 ? 'text-warning' : clsResult.delta < 0 ? 'text-success' : 'text-text'
                 }`}
               >
                 {formatSignedBytes(clsResult.delta)}
               </div>
             </div>
-            <div className="flex items-end gap-2 pb-0.5 text-xs">
+            <div className="panel-surface rounded-[12px] border border-border px-4 py-3 flex flex-wrap lg:grid lg:grid-cols-2 items-center gap-1.5 text-xs">
               <StatusChip tone="success">{clsResult.counts.added} added</StatusChip>
               <StatusChip tone="danger">{clsResult.counts.removed} removed</StatusChip>
               <StatusChip tone="teal">{clsResult.counts.changed} changed</StatusChip>
@@ -541,7 +548,7 @@ export function DiffView() {
             </div>
           </div>
 
-          <div className="rounded-[10px] border border-border bg-surface overflow-x-auto">
+          <div className="panel-surface rounded-[14px] border border-border overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="border-b border-border bg-raised/50 text-xs text-muted">
                 <tr>
